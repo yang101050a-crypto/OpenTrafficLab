@@ -1,0 +1,15 @@
+# MATLAB temporary files
+*.asv
+
+# Operating system files
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Excel temporary files
+~$*.xlsx
+
+# Toolbox installers
+/Optimization/Toolbox_Installers/
+
+/Xinsheng_Bade/

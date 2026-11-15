@@ -1,0 +1,15 @@
+# Text files
+* text=auto
+*.m text eol=lf
+*.md text eol=lf
+*.txt text eol=lf
+
+# Binary files
+*.mat binary
+*.mlx binary
+*.xlsx binary
+*.mltbx binary
+*.gif binary
+*.png binary
+*.jpg binary
+*.zip binary
