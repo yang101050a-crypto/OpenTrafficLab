@@ -80,6 +80,8 @@
 
 ## Git、資料與權限
 
+Git 相關操作依 `Docs/Git_Workflow.md` 執行，並遵守本文件的資料保護及授權要求。
+
 修改前確認分支、HEAD 與工作樹；修改後檢視完整差異及 `git status --short`。Commit、Push、Pull、分支切換與合併均須使用者確認。不得任意重寫或刪除歷史；保護 `archive-original`、`legacy-history` 及既有歷史標籤，不使用 `push --all`、`push --tags` 或 mirror 同步歷史。
 
 不得提交 Xinsheng_Bade、未授權第三方程式、私人資料或憑證；不得覆寫或刪除既有實驗結果，不任意更改第三方授權聲明。新實驗使用唯一且可追溯的編號或檔名。已有未提交檔案視為使用者資料，未獲明確指示不得覆寫、刪除、移動或重設。
