@@ -1,0 +1,29 @@
+function [cost, result] = section001_evaluate(phaseCandidate, cfg, beforeSimulatorCall, afterSimulatorReturn)
+% Section_001 adapter for the pinned P-1 simulator; input already uses Wu semantics.
+validateattributes(phaseCandidate, {'numeric'}, {'vector', 'numel', 4, 'real', 'finite', 'positive'});
+phaseSeconds = double(phaseCandidate(:)');
+assert(all(phaseSeconds >= cfg.LB & phaseSeconds <= cfg.UB), ...
+    'P3:CandidateOutOfBounds', 'Section_001 phase vector is outside approved bounds.');
+assert(all(phaseSeconds == round(phaseSeconds)), ...
+    'P3:NonIntegerCandidate', 'Section_001 phase durations must be integers.');
+if nargin >= 3 && ~isempty(beforeSimulatorCall)
+    assert(isa(beforeSimulatorCall, 'function_handle'), ...
+        'P3:InvalidCallCounter', 'beforeSimulatorCall must be a function handle.');
+    beforeSimulatorCall();
+end
+result = runWuProjectV2Simulation(phaseSeconds, cfg.SimulationSeconds, ...
+    cfg.Inflow, cfg.TurnWeights, cfg.PlaybackSpeed, cfg.MotorcycleShare, ...
+    cfg.ShowPaths, cfg.CarFollowingModel);
+if nargin >= 4 && ~isempty(afterSimulatorReturn)
+    assert(isa(afterSimulatorReturn, 'function_handle'), ...
+        'P3R:InvalidCompletionCallback', 'afterSimulatorReturn must be a function handle.');
+    afterSimulatorReturn();
+end
+required = {'totalWaitSeconds', 'waitingByApproach', 'twoStageWaitSeconds', ...
+    'completedCars', 'completedMotorcycles', 'twoStageCompleted', ...
+    'phaseLog', 'arrivalsScheduled', 'arrivalsSpawned', 'remainingActive'};
+assert(isstruct(result) && all(isfield(result, required)), ...
+    'P3:MissingResultFields', 'Simulator result lacks required summary fields.');
+cost = double(result.totalWaitSeconds);
+validateattributes(cost, {'numeric'}, {'scalar', 'real', 'finite', 'nonnegative'});
+end
