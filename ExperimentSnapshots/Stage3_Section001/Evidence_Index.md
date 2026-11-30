@@ -223,3 +223,21 @@ MATLAB batch launched once and exited 1 with empty stdout. The nested objectiveF
 | p5c_mock_calls.mat | 9529D01EC72061B604081669217DA0889FEDC528C28800C34E5095AA7516179C | Partial checkpoint; local only |
 
 No raw program or runtime output is included in Git. MAT contents were not read back for this archive. Parent MATLAB_PREFDIR/TEMP/TMP were unchanged and no MATLAB process remained. The Runner cleanup state itself was not established.
+
+## P-5C-R2 GA Adapter Mock 第三次執行失敗
+
+- Experiment ID: P5C_R2_GA_AdapterMock_ThirdFailure_20261130
+- Date: 2026-11-30
+- Status: FAIL
+- Notion: https://app.notion.com/p/428a020471e381f79f54ed72fc47d1d2
+- Local evidence alias: LOCAL_P5CR2_ROOT=P5_ROOT/P5C_R2_GA_AdapterMock_20261130_01
+- Archive: P5C_R2_GA_AdapterMock_ThirdFailure_20261130/README.md and Manifest.md
+- Runtime: one MATLAB R2026a batch, exit code 1; restoredefaultpath issue eliminated and GA path reached.
+- Actual calls: ObjectiveFcn 12; P-3R Adapter 12; synthetic Mock 12; real Section_001 simulator 0.
+- Initial synthetic Cost: 36. Minimum observed synthetic Cost: 9 at Eval 12; not solver fval.
+- Failure: gaOutput convergence entries contain Generation/Best/FunEval, but p5c_convergence_table reads r.Flag; checkpoint serialization failed.
+- Solver outputs MAT and Summary MAT: absent. Convergence CSV: header only, no valid row. MAT contents are recorded by SHA-256 but were not read back.
+
+P-5C-R2 remains an independent FAIL after the P-5C initial parse FAIL and P-5C-R1 restoredefaultpath FAIL. No raw code or runtime binaries/logs are included in this Git archive.
+
+P-5C-R3 follow-up plan: inspect OutputFcn, Checkpoint, MAT/CSV, and Summary field contracts together; before another GA run, perform a Checkpoint preflight with zero simulator calls.
