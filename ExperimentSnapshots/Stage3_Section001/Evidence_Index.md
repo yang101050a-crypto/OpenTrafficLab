@@ -180,3 +180,16 @@ R1 source SHA-256: Runner 5E9C6702FB813BFD401A5678643A72027AED1BF0DE508CD3AF11C5
 | launcher_environment_restore.txt | DF8824F9B56A7F8230C34C4278B852B4D19793EFF432F4C3A418A6AAF51DD7C0 | TXT, local only |
 
 Do not archive Preferences, TEMP, TMP, PROCESS_TEMP, generated certificates, MATLAB settings, raw code, MAT/CSV outputs, or logs. G3-5-F0 remains the independent P-5B FAIL record.
+
+## P-5C GA × P-3R Adapter Mock 首次解析失敗
+
+- Experiment ID: P5C_GA_AdapterMock_FirstFailure_20261130
+- Status: FAIL
+- Failure: MATLAB parse error at Runner line 221, before runner body
+- CostType: GA_AdapterMock_SyntheticCost
+- GA / ObjectiveFcn / Adapter / Mock / RealSimulator calls: 0
+- Local evidence alias: LOCAL_P5C_ROOT=P5_ROOT/P5C_GA_AdapterMock_20261130_01
+- Archive: P5C_GA_AdapterMock_FirstFailure_20261130/README.md and Manifest.md
+- Notion: 待同步；本次未更新 Notion。
+
+MATLAB batch launched once and exited 1 with empty stdout. The nested objectiveFcn redeclared global P5C_MOCK_STATE after the outer function had declared it, causing a scope parse error. No runner body, GA evaluation, Cost, or solver result was produced. The source and evidence SHA-256 values are recorded in the Manifest; original runtime files remain local. P-5C-R1 repair/retest is not part of this record.
