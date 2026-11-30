@@ -145,3 +145,38 @@ Local evidence root alias: MAIN_ROOT=OpenTrafficLab_Git; LOCAL_P5B_ROOT=P5B_ROOT
 | LOCAL_P5B_ROOT/ga_fixture_summary.mat | — | Absent; not produced |
 
 Archive files: ExperimentSnapshots/Stage3_Section001/P5B_GA_Fixture_FirstFailure_20261130/README.md and Manifest.md. Commit and remote push are separate pending approvals.
+
+## P-5B-R1 GA Fixture 修復驗證
+
+- Experiment ID: P5B_R1_GA_FixtureRepair_20261130
+- Status: PASS_WITH_LIMITATIONS
+- Cost: GA_Fixture_SyntheticCost (synthetic units, not traffic seconds)
+- RealSimulatorCalls: 0; AdapterCalls: 0; MockSimulatorCalls: 0
+- Local evidence alias: LOCAL_P5BR1_ROOT=P5B_ROOT/P5B_R1_GA_FixtureRepair_20261130_01
+- Notion: https://app.notion.com/p/428a020471e381c0ac62eb6067bdea1f
+- Prior P-5B FAIL archive commit: 0cbadc4e6194fcf167e59c22627a1758bf03d94b
+
+R1 used ga with PopulationSize=6, MaxGenerations=1, optimizer seed=12, and initial candidate [15 15 15 15]. It completed 12 synthetic Fitness evaluations in one generation. Initial Cost=36; best evaluated effectiveX=[10 12 10 11], fval=9; exitflag=0 because MaxGenerations was reached. Ten distinct effectiveX were observed. This is Fixture-only evidence and not a traffic-cost result.
+
+P-5B remains FAIL. Its rawX CSV exact-comparison difference and MATLAB_PREFDIR_Restored=False cause remain unresolved. R1 uses %.17g for CSV rawX and exact readback passed for its 12 rows; this does not prove the historical P-5B cause. The helper was unchanged. The authorized single batch returned exit code 0, with all three launcher environment restoration flags True. No MATLAB or simulator run occurred during this archive task.
+
+R1 source SHA-256: Runner 5E9C6702FB813BFD401A5678643A72027AED1BF0DE508CD3AF11C5FDAE085288; Launcher 3143E142830D686693F598ED8947C317F6019F44CB0B7E37749A857661A8AD95; helper 0FD53A885B43B1086780FE41CE9A23EB6E544401C06E10D93167FA4DC4936506.
+
+| LOCAL_P5BR1_ROOT relative path | SHA-256 | Type / disposition |
+|---|---|---|
+| run_p5b_ga_fixture.m | 5E9C6702FB813BFD401A5678643A72027AED1BF0DE508CD3AF11C5FDAE085288 | Runner, local only |
+| launch_p5b_ga_fixture.ps1 | 3143E142830D686693F598ED8947C317F6019F44CB0B7E37749A857661A8AD95 | Launcher, local only |
+| p5b_restore_environment.m | 0FD53A885B43B1086780FE41CE9A23EB6E544401C06E10D93167FA4DC4936506 | Helper, unchanged, local only |
+| ga_fixture_solver.mat | 4054CA8DA098753E29D267617AE31EDDD8114198FF5CF368E817CC99659F6F14 | MAT, local only |
+| ga_fixture_candidates.mat | 8C390C9A1236B851154A5A38F26E9426768E4050B4D41AA3C3279B911CA68E20 | MAT, local only |
+| ga_fixture_candidates.csv | A0168BAC9650750A8C7A2094855876BDEF9190E75C98BB740C078FFE8EAA6414 | CSV, local only |
+| ga_fixture_convergence.mat | 598AAF511DE6F11EFC0AD1716E8DAD38EE0EABDA7B5F1DD97385D5E962C09AE0 | MAT, local only |
+| ga_fixture_convergence.csv | E3D2D81D35D568F7C38E1ABB65DDCD999E1B3BF440104495CB97D1EE98032AB5 | CSV, local only |
+| ga_fixture_summary.mat | CD538B18582A697EF6643B10ACB4F93F628ED713700782375B3BFB8891C45FF5 | MAT, local only |
+| matlab_command.txt | 0D6A0BFE2B8CF7E862C769C3FDE4A7ED31013916C85C415ABCAC1B73E507F61B | TXT, local only |
+| matlab_stdout.txt | B0DEB3F0F02484B2595D17F5E50B99C4BB5ADEF721D3969387B0C27949A4D69E | TXT, local only |
+| matlab_stderr.txt | E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855 | Empty TXT, local only |
+| matlab_exit_code.txt | 5FECEB66FFC86F38D952786C6D696C79C2DBC239DD4E91B46729D73A27FB57E9 | TXT, content 0, local only |
+| launcher_environment_restore.txt | DF8824F9B56A7F8230C34C4278B852B4D19793EFF432F4C3A418A6AAF51DD7C0 | TXT, local only |
+
+Do not archive Preferences, TEMP, TMP, PROCESS_TEMP, generated certificates, MATLAB settings, raw code, MAT/CSV outputs, or logs. G3-5-F0 remains the independent P-5B FAIL record.
