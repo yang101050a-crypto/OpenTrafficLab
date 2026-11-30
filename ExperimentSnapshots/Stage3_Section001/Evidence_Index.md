@@ -193,3 +193,33 @@ Do not archive Preferences, TEMP, TMP, PROCESS_TEMP, generated certificates, MAT
 - Notion: 待同步；本次未更新 Notion。
 
 MATLAB batch launched once and exited 1 with empty stdout. The nested objectiveFcn redeclared global P5C_MOCK_STATE after the outer function had declared it, causing a scope parse error. No runner body, GA evaluation, Cost, or solver result was produced. The source and evidence SHA-256 values are recorded in the Manifest; original runtime files remain local. P-5C-R1 repair/retest is not part of this record.
+
+## P-5C-R1 GA Adapter Mock 第二次執行失敗
+
+- Experiment ID: P5C_R1_GA_AdapterMock_SecondFailure_20261130
+- Date: 2026-11-30
+- Status: FAIL
+- Failure: MATLAB 在 Runner 第 38 行呼叫 restoredefaultpath 時，回報 Attempt to add RESTOREDEFAULTPATH_perlPath to a static workspace.
+- Actual calls: GA 0; ObjectiveFcn 0; Adapter 0; Mock 0; real Section_001 simulator 0; valid Fitness/Cost 0.
+- MATLAB: R2026a executable path; one batch; exit code 1; stdout empty.
+- Notion: https://app.notion.com/p/428a020471e381ec9342cd6bca5edaf4
+- Local evidence alias: LOCAL_P5CR1_ROOT=P5_ROOT/P5C_R1_GA_AdapterMock_20261130_01
+- Archive: P5C_R1_GA_AdapterMock_SecondFailure_20261130/README.md and Manifest.md
+
+| LOCAL_P5CR1_ROOT relative path | SHA-256 | Evidence |
+|---|---|---|
+| run_p5c_ga_adapter_mock.m | 46D096F3763592498B54951B9211DB2B359D8BC07554A86C59A7807618BC41F4 | R1 Runner; local only |
+| p5c_matlab_stderr.txt | 8F843F182A26815156EFD1491DD4C086887DBA7FE2F7ED9E95E515419A05D5E9 | Runtime error; local only |
+| p5c_matlab_stdout.txt | E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855 | Empty stdout; local only |
+| p5c_exit_code.txt | 6B86B273FF34FCE19D6B804EFF5A3F5747ADA4EAA22F1D49C01E52DDB7875B4B | Exit 1; local only |
+| p5c_matlab_command.txt | CA0B44523BA1B73D39F5107BCB228DFB7818ED5A82FE5AF598716BC5E624696B | Batch command; local only |
+| p5c_launcher_environment.txt | E6334D3768FE74C5E8C64CF90EC1687D90A88B13D6846E2330C03C5D12387534 | Parent env/process record; local only |
+| p5c_error.mat | BD8640FE6FF34681B1491F6FA07CB20A6044845818F1D3F6167C0944C8D5870C | Error snapshot; local only |
+| p5c_candidates.csv | 1C912B83681D081A91469EDE7E1FCAEAD0C3D9BD7137C93B2B582004E484D3CC | Header only; local only |
+| p5c_candidates.mat | 5B71B7B28A6906C71FE5C536B84D41D62B1A7D263831D4316460092090BCF5FA | Partial checkpoint; local only |
+| p5c_convergence.csv | FC4FF2F1825C2F310602F051A7574F804B349E3BFF356C4F1D800022603315EF | Header only; local only |
+| p5c_convergence.mat | 05D4AE9576572007213BA132F0D71D838561E50D96A2A17154EF730A3849BA46 | Partial checkpoint; local only |
+| p5c_mock_calls.csv | 0B33D55A731730D8A67309BB69CE2708012597DE8901896B3079BDD8C4CAB031 | Header only; local only |
+| p5c_mock_calls.mat | 9529D01EC72061B604081669217DA0889FEDC528C28800C34E5095AA7516179C | Partial checkpoint; local only |
+
+No raw program or runtime output is included in Git. MAT contents were not read back for this archive. Parent MATLAB_PREFDIR/TEMP/TMP were unchanged and no MATLAB process remained. The Runner cleanup state itself was not established.
