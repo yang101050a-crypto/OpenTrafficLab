@@ -241,3 +241,15 @@ No raw program or runtime output is included in Git. MAT contents were not read 
 P-5C-R2 remains an independent FAIL after the P-5C initial parse FAIL and P-5C-R1 restoredefaultpath FAIL. No raw code or runtime binaries/logs are included in this Git archive.
 
 P-5C-R3 follow-up plan: inspect OutputFcn, Checkpoint, MAT/CSV, and Summary field contracts together; before another GA run, perform a Checkpoint preflight with zero simulator calls.
+
+## P-5C-R3 GA Adapter Mock RawX type preflight FAIL
+
+- Experiment ID: P5C_R3_GA_AdapterMock_RawXTypePreflightFailure_20261130
+- Status: FAIL; one MATLAB R2026a batch; exit code 1.
+- Preflight: zero-row artifacts were produced; the one-row case failed because RawX1 was expected to be string but was cell. The three-row case and error injection were not reached.
+- Calls: GA 0; ObjectiveFcn 0; P-3R Adapter 0; Mock 0; real Section_001 simulator 0. Solver and Summary MAT absent.
+- Local evidence alias: LOCAL_P5CR3_ROOT=OpenTrafficLab_P5_Isolated_20261130/P5C_R3_GA_AdapterMock_20261130_01.
+- Runner SHA-256: 39F76362ACCC85CA2DFF59C849A3A09F7ECCA29E46303AFAF24E375AFFD31845.
+- stderr SHA-256: 9231CE0FB49E666D17D6345CA7E0629B6DAF7F7E16B42E0CBA367C2708A1E6DC.
+- Notion: https://app.notion.com/p/428a020471e3812ebf04d1cf7d97a134
+- Archive: P5C_R3_GA_AdapterMock_RawXTypePreflightFailure_20261130/README.md and Manifest.md.
