@@ -253,3 +253,19 @@ P-5C-R3 follow-up plan: inspect OutputFcn, Checkpoint, MAT/CSV, and Summary fiel
 - stderr SHA-256: 9231CE0FB49E666D17D6345CA7E0629B6DAF7F7E16B42E0CBA367C2708A1E6DC.
 - Notion: https://app.notion.com/p/428a020471e3812ebf04d1cf7d97a134
 - Archive: P5C_R3_GA_AdapterMock_RawXTypePreflightFailure_20261130/README.md and Manifest.md.
+
+## P-5C-R3-R1 Checkpoint Preflight and GA Adapter Mock PASS_WITH_LIMITATIONS
+
+- Experiment ID: P5C_R3R1_GA_AdapterMock_PassWithLimitations_20261203
+- Archive date: 2026-12-03; MATLAB execution date is not independently asserted here.
+- Status: PASS_WITH_LIMITATIONS; one R2026a batch, exit code 0.
+- Checkpoint Preflight: PASS for 0/1/3 records, RawX1–RawX4 string/precision checks, and primary/secondary checkpoint error handling.
+- GA / ObjectiveFcn / P-3R Adapter / synthetic Mock: 1 search / 12 returned costs / 12 calls / 12 calls; real Section_001 simulator: 0.
+- CostType: GA_AdapterMock_SyntheticCost. Initial Cost 36; minimum observed synthetic Cost and fval 9; one generation, exitflag=0 at MaxGenerations=1, not a convergence claim.
+- Distinct effectiveX: 10 of 12. The 13th-call rejection path was not dynamically triggered.
+- Notion: https://app.notion.com/p/42ba020471e3817aaf50c725c3267b4a
+- Local evidence alias: LOCAL_P5CR3R1_ROOT=OpenTrafficLab_P5_Isolated_20261130/P5C_R3R1_GA_AdapterMock_20261201_01.
+- Runner SHA-256: BF41BAFC956DDAA8D7CDAD5A18F5C45306A4455A7E4A4D201352FE8BC3A83C65.
+- Solver MAT: 1DF67DB4214E03BD53B2E836529ABADC970DE313F1EB5FE54C04887B703C6E78; Candidates CSV: A59B9EE5DF7F54209B4E25B47B9E4FB68CAA85AFCB818493EC0685C2D093ACB1.
+- Summary MAT: ECA5141B3881BB09C5262F29E1C498B06DAF0205F776F6EAE1D359596C25C7A0; Preflight Result MAT: 5135EC89D80E69AA4F9340745FFC2DF414F8E410A00EE4DD309C6445BA29C5A8.
+- Archive: P5C_R3R1_GA_AdapterMock_PassWithLimitations_20261203/README.md and Manifest.md. Original files remain local; no program or runtime outputs copied.
