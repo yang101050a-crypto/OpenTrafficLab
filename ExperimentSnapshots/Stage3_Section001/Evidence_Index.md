@@ -269,3 +269,16 @@ P-5C-R3 follow-up plan: inspect OutputFcn, Checkpoint, MAT/CSV, and Summary fiel
 - Solver MAT: 1DF67DB4214E03BD53B2E836529ABADC970DE313F1EB5FE54C04887B703C6E78; Candidates CSV: A59B9EE5DF7F54209B4E25B47B9E4FB68CAA85AFCB818493EC0685C2D093ACB1.
 - Summary MAT: ECA5141B3881BB09C5262F29E1C498B06DAF0205F776F6EAE1D359596C25C7A0; Preflight Result MAT: 5135EC89D80E69AA4F9340745FFC2DF414F8E410A00EE4DD309C6445BA29C5A8.
 - Archive: P5C_R3R1_GA_AdapterMock_PassWithLimitations_20261203/README.md and Manifest.md. Original files remain local; no program or runtime outputs copied.
+
+## P-5D-2-R4-G0 — Branch 1 real GA integration archive
+
+- Experiment ID: P5D2R4_G0_RealGA_Section001_20261205_01; event date 2026-12-05; archive preparation date 2026-12-06.
+- Historical status: PASS_WITH_LIMITATIONS. The prior report records Gate D PASS; saved raw output uses P5D1_REAL_GA_RUNNER_ACCEPTANCE=PASS_WITH_LIMITATIONS and contains no separate Gate D field.
+- One MATLAB ga search; 12 Objective evaluations, 12 Adapter calls, 12 real simulator attempts/returns, 12 valid Costs, funccount=12; batch exit code 0.
+- Initial [15 15 15 15] Cost=545.3000000000518 seconds. Lowest observed Eval 11: effectiveX [10 10 10 11], Cost=305.5500000000352 seconds. Generation 1 limit reached; not a convergence claim.
+- This is the older Branch 1 four-dimensional variable-cycle setup with per-phase bounds 10–15 seconds and a 78-second simulation horizon. Cost is not directly comparable with Branch 2 fixed-cycle/120-second results.
+- Original README/source manifest still state PREPARED_STATIC_ONLY and no MATLAB execution; saved run artifacts show later execution. The discrepancy and Zero-row Checkpoint readback limitation are retained.
+- Local evidence alias: LOCAL_P5D2R4_G0_ROOT=OpenTrafficLab_P5_Isolated_20261130/P5D2R4_G0_RealGA_Section001_20261205_01.
+- Archive: P5D2R4_G0_RealGA_Section001_20261205/README.md, Manifest.md, candidates, convergence, simulator calls, and source_evidence_sha256.csv.
+- Archive SHA-256: README.md=9EC7C5E070725C2467C4F574B94BA89FF4E94CF25ED87E4D716AF7CD45DCA215; Manifest.md=CEF71A9D01E15CF08133B7063429D78B345F1A85769242EF73ED9DA0457EF8AA; candidates.csv=6249DBF27E98B1CA0A3540F85460466AA091478E22350E6DC81222729285F0AC; convergence.csv=14E67BF4BFA8866252FE91D4F6247F215F4989220D86BE6269D06232D6BF7F3A; simulator_calls.csv=9FCE698F2571051A00A6B17E24D0E8C928FE64C588E1717D16180F48A2FB74C0; source_evidence_sha256.csv=EECD71685EA2D4CFA22950965C360602C62F5115D72FF3F8590F56EB6A219919.
+- Original evidence hashes and local-only dispositions are in the archive source_evidence_sha256.csv. No private Notion URL or original simulator/program source is included.
