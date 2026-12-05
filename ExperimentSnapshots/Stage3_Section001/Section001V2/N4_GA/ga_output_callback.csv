@@ -1,0 +1,5 @@
+Flag,Generation,FunEval,BestHistoryScore,CurrentPopulationBest,EvalElites,HaveDuplicates,PopulationCount,UniquePopulationCount,StopFlag
+init,0,4,800.799999999819,800.799999999819,1,0,4,4,
+iter,1,8,800.799999999819,800.799999999819,0,0,4,4,
+iter,2,11,800.799999999819,800.799999999819,0,0,4,3,
+done,2,11,800.799999999819,800.799999999819,0,0,4,3,

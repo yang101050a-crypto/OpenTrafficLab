@@ -1,0 +1,12 @@
+Evaluation,RawX,EffectiveX,Feasible,SimulatorCallAttempted,SimulatorCallCompleted,SimulatorCallIndex,SimulatorCallCount,Cost,CompletedVehicles,RemainingActive,SimulationSeconds,CycleDurationSeconds,TrafficSeed,VisualizationEnabled,Status,ErrorIdentifier,ErrorMessage,PathRestored,RngRestored,FiguresPreserved
+1,[15 15 15],[15 15 15 15],1,1,1,1,1,832.99999999979,26,17,120,78,7,0,PASS,,,1,1,1
+2,[14 16 15],[14 16 15 15],1,1,1,2,2,831.999999999791,26,17,120,78,7,0,PASS,,,1,1,1
+3,[20 10 20],[20 10 20 10],1,1,1,3,3,800.799999999819,28,15,120,78,7,0,PASS,,,1,1,1
+4,[10 20 10],[10 20 10 20],1,1,1,4,4,1040.8999999996,23,20,120,78,7,0,PASS,,,1,1,1
+5,[20 10 20],[20 10 20 10],1,1,1,5,5,800.799999999819,28,15,120,78,7,0,PASS,,,1,1,1
+6,[20 16 20],[20 16 20 4],0,0,0,0,5,NaN,NaN,NaN,120,NaN,7,0,REJECTED,P6N1:InfeasibleCandidate,Phase 4 is below its lower bound.,0,0,0
+7,[15 15 15],[15 15 15 15],1,1,1,6,6,832.99999999979,26,17,120,78,7,0,PASS,,,1,1,1
+8,[11 19 10],[11 19 10 20],1,1,1,7,7,1041.2999999996,23,20,120,78,7,0,PASS,,,1,1,1
+9,[20 10 20],[20 10 20 10],1,1,1,8,8,800.799999999819,28,15,120,78,7,0,PASS,,,1,1,1
+10,[11 19 10],[11 19 10 20],1,1,1,9,9,1041.2999999996,23,20,120,78,7,0,PASS,,,1,1,1
+11,[20 16 21],[20 16 21 3],0,0,0,0,9,NaN,NaN,NaN,120,NaN,7,0,REJECTED,P6N1:InfeasibleCandidate,Phase 4 is below its lower bound.,0,0,0

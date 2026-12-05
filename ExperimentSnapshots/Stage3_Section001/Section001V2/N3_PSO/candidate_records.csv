@@ -1,0 +1,13 @@
+EvalID,RawX,EffectiveX,Feasible,ViolationReasons,TrueCost,ReturnedValue,ValueKind,Status,SimulatorCallsAfter,ElapsedSeconds,PathRestored,RngRestored,PwdRestored,FiguresPreserved,ErrorIdentifier,ErrorMessage
+1,[15 15 15],[15 15 15 15],1,,832.99999999979,832.99999999979,TRUE_COST,PASS,1,21.0973089,1,1,1,1,,
+2,[14 16 15],[14 16 15 15],1,,831.999999999791,831.999999999791,TRUE_COST,PASS,2,21.2370612,1,1,1,1,,
+3,[20 10 20],[20 10 20 10],1,,800.799999999819,800.799999999819,TRUE_COST,PASS,3,20.5591704,1,1,1,1,,
+4,[10 20 10],[10 20 10 20],1,,1040.8999999996,1040.8999999996,TRUE_COST,PASS,4,26.7372287,1,1,1,1,,
+5,[10 10 30],[10 10 30 10],1,,846.449999999778,846.449999999778,TRUE_COST,PASS,5,23.3519893,1,1,1,1,,
+6,[24.5621866466778 30 10],[25 30 10 -5],0,Phase 4 is below its lower bound.,NaN,Inf,INFEASIBLE_PENALTY,INFEASIBLE,5,0.0513379,1,1,1,1,P6N1:InfeasibleCandidate,Candidate rejected before Simulator: Phase 4 is below its lower bound.
+7,[10 27.6314535811485 10.4884475301496],[10 28 10 12],1,,973.799999999662,973.799999999662,TRUE_COST,PASS,6,25.0355671,1,1,1,1,,
+8,[25.644204826756 10 29.0103539669034],[26 10 29 -5],0,Phase 4 is below its lower bound.,NaN,Inf,INFEASIBLE_PENALTY,INFEASIBLE,6,0.0694775,1,1,1,1,P6N1:InfeasibleCandidate,Candidate rejected before Simulator: Phase 4 is below its lower bound.
+9,[24.3006935201677 10.4098989503845 10.0540620063426],[24 10 10 16],1,,744.79999999987,744.79999999987,TRUE_COST,PASS,7,18.3611236,1,1,1,1,,
+10,[30 10 29.2240672032689],[30 10 29 -9],0,Phase 4 is below its lower bound.,NaN,Inf,INFEASIBLE_PENALTY,INFEASIBLE,7,0.0376243,1,1,1,1,P6N1:InfeasibleCandidate,Candidate rejected before Simulator: Phase 4 is below its lower bound.
+11,[22.020219418832 20.2369870133207 10],[22 20 10 8],0,Phase 4 is below its lower bound.,NaN,Inf,INFEASIBLE_PENALTY,INFEASIBLE,7,0.0398198,1,1,1,1,P6N1:InfeasibleCandidate,Candidate rejected before Simulator: Phase 4 is below its lower bound.
+12,[30 10.718459372401 29.3908699353853],[30 11 29 -10],0,Phase 4 is below its lower bound.,NaN,Inf,INFEASIBLE_PENALTY,INFEASIBLE,7,0.0431462,1,1,1,1,P6N1:InfeasibleCandidate,Candidate rejected before Simulator: Phase 4 is below its lower bound.

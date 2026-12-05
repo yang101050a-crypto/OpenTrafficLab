@@ -1,0 +1,9 @@
+Case,RawX,ExpectedEffectiveX,EffectiveX,Feasible,ViolationReasons,Passed
+baseline decode,[15 15 15],[15 15 15 15],[15 15 15 15],1,,1
+alternate decode,[14 16 15],[14 16 15 15],[14 16 15 15],1,,1
+derived phase outside bounds,[30 30 30],[30 30 30 -30],[30 30 30 -30],0,Phase 4 is below its lower bound.,1
+wrong dimension,[15 15],[],[],0,Input dimension does not match the scene.,1
+NaN input,[NaN 15 15],[],[],0,Input must contain only finite values.,1
+Inf input,[Inf 15 15],[],[],0,Input must contain only finite values.,1
+fractional candidate,[14.5 15 15],[15 15 15 15],[15 15 15 15],1,,1
+complex input,[15+1i 15 15],[],[],0,Input must contain real values.,1
