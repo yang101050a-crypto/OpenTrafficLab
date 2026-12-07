@@ -12,10 +12,10 @@
 
 ## 階段與目前狀態
 
-第一階段已正式結案，完成個人開發環境、Git／GitHub、研究資料保護及第一階段驗收。第三階段個人初步整合探索已暫時收尾；這不代表第三階段正式整合完成。第二階段已正式啟動，目前依 S-0 管理研究制度；第四階段正式實驗尚未開始。
+第一階段已正式結案，完成個人開發環境、Git／GitHub、研究資料保護及第一階段驗收。第三階段個人初步整合探索已暫時收尾；這不代表第三階段正式整合完成。第二階段正式進行中：S-0 與 S-1 已結案（均為 PASS_WITH_LIMITATIONS）；S-1-R-A 已完成初始目錄重整；S-1-R-A-R1 已完成 helper/路徑缺陷修正及零模擬檢查，待獨立審查；S-1-R-B 動態相容性尚未執行且需另行授權；S-2 至 S-9 尚未開始。第四階段正式實驗尚未開始。
 
 1. **第一階段：個人開發環境與研究資料保護**：已正式結案。
-2. **第二階段：演算法穩定化與實驗基礎建置**：正式進行中；依 S-0 至 S-9 驗證 GA、PSO、SA、GWO、CPO-DE。G0 已 PASS；G1 已 PASS_WITH_LIMITATIONS。S-0-A 已完成並經 ChatGPT 全文審查為 PASS_WITH_LIMITATIONS；S-0-B 已完成並經 ChatGPT 審查為 PASS_WITH_LIMITATIONS；S-0-C 已完成，驗收 PASS_WITH_LIMITATIONS；S-0-D 尚待授權與執行，S-0 整體尚未正式結案。S-2 至 S-9 尚未正式完成驗收。
+2. **第二階段：演算法穩定化與實驗基礎建置**：正式進行中；依 S-0 至 S-9 驗證 GA、PSO、SA、GWO、CPO-DE。G0 已 PASS；G1 已 PASS_WITH_LIMITATIONS。S-0-A 已完成並經 ChatGPT 全文審查為 PASS_WITH_LIMITATIONS；S-0-B 已完成並經 ChatGPT 審查為 PASS_WITH_LIMITATIONS；S-0-C 已完成，驗收 PASS_WITH_LIMITATIONS；S-0 已正式結案；S-1 已正式結案；S-1-R 仍進行中，S-1-R-A 靜態重整已完成；S-1-R-A-R1 已完成本地實作與零模擬檢查，待獨立審查；S-1-R-B 動態驗收尚未執行；S-2 至 S-9 尚未開始。S-2 至 S-9 尚未正式完成驗收。
 3. **第三階段：交通模擬環境初步串接與正式整合**：個人初步探索暫時收尾，正式整合尚未完成。GWO 的 P-6-N6 初步整合由組員負責，尚待其提供證據；不得自行執行 P-6-N6-GWO。外部模擬器仍依下方來源、授權及整合規範管理。
 4. **第四階段：正式實驗與研究分析**：尚未開始。
 
@@ -25,13 +25,13 @@
 
 ### 已知程式現況（靜態檢視基準）
 
-- 主要模擬與最佳化目標函數入口為 `Optimization/START_HERE2.m`，目前使用固定四向路口情境、四個時相秒數及車輛總停等時間 Cost。此入口依現有程式設定產生交通需求，模擬 100 秒，並將場外虛擬排隊車以 500 秒懲罰納入 Optimizer Cost。
+- 主要模擬與最佳化目標函數入口為 `Scenarios/LegacyFourWay/Objective/START_HERE2.m`，目前使用固定四向路口情境、四個時相秒數及車輛總停等時間 Cost。此入口依現有程式設定產生交通需求，模擬 100 秒，並將場外虛擬排隊車以 500 秒懲罰納入 Optimizer Cost。
 - GA、PSO、SA、GWO、CPO-DE 各有既有程式或執行入口。這表示程式庫已有五種演算法的研究版本，不代表其核心正確性、穩定性、公平性或跨路口能力已完成驗收。
 - `Optimization/CPODE/CPO_DE_Optimizer.m` 已提供帶邊界、初始族群及投影函式的通用最佳化器；整體專案尚未因此具備五種演算法共用且已驗收的最佳化介面。
 - 現有時相及模擬程式仍以四向路口為主；不得描述為已支援任意現實路口、動態需求、多路口協同或即時號誌控制。
 - `Testing/run_smoke_tests.m` 定義 Quick 與 Core 檢查。Core 的固定回歸預期為 `PhaseSeconds = [15 15 15 15]`、`Cost = 7321` 秒、`TotalGeneratedCars = 77`、`EnteredCount = 64`、`VirtualQueueCount = 13`、`NoMotionStrategyCount = 0`、`RNG Isolation = True`。這是特定固定場景的既有回歸基準，不是通用交通限制或最佳化結果。未實際執行時不得報稱通過。
 - README 描述 MATLAB R2020b；本研究目前指定 MATLAB R2026a。使用或更新文件時要保留這個版本差異，不得把 README 的舊描述當成本機環境驗證結果。
-- S-0-A 已建立 `Research/README.md`、`Research/Stage2_TestPlan.md`、`Research/Test_Record_Template.md`、`Research/Evidence_Index.csv` 及 `Testing/AlgorithmTests/README.md` 規劃文件；`Docs/Stage2_Architecture_Plan.md` 記錄目錄設計。S-0 全部制度驗收尚未完成，目錄中尚無 MATLAB 演算法測試程式；不得宣稱測試框架已可執行。
+- S-0-A 已建立 `Research/README.md`、`Research/Stage2_TestPlan.md`、`Research/Test_Record_Template.md`、`Research/Evidence_Index.csv` 及 `Testing/AlgorithmTests/README.md` 規劃文件；`Docs/Stage2_Architecture_Plan.md` 記錄目錄設計。S-0 已正式結案。Research 與 Testing/AlgorithmTests 已有規範文件，但目錄中尚無 MATLAB 演算法測試程式；不得宣稱測試框架已可執行。
 
 以上是建立本指引時的程式靜態檢視，不是完整演算法驗證或測試報告。新工作應依實際程式與執行證據更新狀態，並清楚區分已完成、研究中及規劃中。
 
@@ -47,15 +47,15 @@
 
 逐步釐清並解耦路口環境與道路結構、交通需求、號誌時相、安全及合法性限制、交通模擬引擎、Cost 評估、最佳化演算法、實驗管理與分析。不同路口應盡可能經由共同介面使用演算法，避免各路口各自重寫一套演算法；也不得為未確認的長期需求擅自大規模重構。
 
-第二階段已確認的目錄方向：通用演算法放在 Optimization，場景放在 Scenarios，兩者分離；Optimization/Common 是五種演算法共用的單一目錄，正式共同 API 留待 S-8。Scenarios/Section001/V2 是目前新版場景模型；V1 只可在未來有實際研究需求且另經核准後引入，V1/V2 表示模型版本，日常程式修訂以 Git Commit 管理。LegacyFourWay 與 LegacyTJunction 有各自研究來源，不自動代表 Section001/V1。Research 管研究制度文件與證據索引，Analysis 作為統計/視覺化獨立模組。CPODE 的 32 個歷史 MAT/XLSX 規劃在 S-1-R 統一移至 ExperimentSnapshots/Historical/CPODE/。不建立不必要的專題副本或未使用空目錄。舊路徑 wrapper 不預設保留；可安全更新呼叫者時先更新，只有具體必要依賴才留薄 wrapper。
+第二階段已確認的目錄方向：通用演算法放在 Optimization，場景放在 Scenarios，兩者分離；Optimization/Common 是五種演算法共用的單一目錄，正式共同 API 留待 S-8。Scenarios/Section001/V2 是目前新版場景模型；V1 只可在未來有實際研究需求且另經核准後引入，V1/V2 表示模型版本，日常程式修訂以 Git Commit 管理。LegacyFourWay 與 LegacyTJunction 有各自研究來源，不自動代表 Section001/V1。Research 管研究制度文件與證據索引，Analysis 作為統計/視覺化獨立模組。CPODE 的 32 個歷史 MAT/XLSX 已依 S-1-R-A 搬至 ExperimentSnapshots/Historical/CPODE/；公開 Manifest 記錄來源與雜湊。不建立不必要的專題副本或未使用空目錄。舊路徑 wrapper 不預設保留；可安全更新呼叫者時先更新，只有具體必要依賴才留薄 wrapper。
 
 安全及已確認的合法性條件優先於 Cost 最佳化，不得藉降低 Cost 犧牲必要安全限制。架構應保留行人安全、黃燈、全紅清空時間、時相衝突、道路容量等現實限制的擴充能力。不得把尚未實作的限制或功能說成已有保證。
 
 ## 第二階段演算法穩定化工作項目
 
-第二階段已正式啟動。S-0-A、S-0-B 已完成並經審查為 PASS_WITH_LIMITATIONS；S-0-C 已完成，驗收 PASS_WITH_LIMITATIONS；S-0-D 尚待授權與執行，S-0 整體尚未正式結案。S-2 至 S-9 尚未正式完成驗收。
+第二階段已正式啟動。S-0-A、S-0-B 已完成並經審查為 PASS_WITH_LIMITATIONS；S-0-C 已完成，驗收 PASS_WITH_LIMITATIONS；S-0 已正式結案；S-1 已正式結案；S-1-R 仍進行中，S-1-R-A 靜態重整已完成；S-1-R-A-R1 已完成本地實作與零模擬檢查，待獨立審查；S-1-R-B 動態驗收尚未執行；S-2 至 S-9 尚未開始。S-2 至 S-9 尚未正式完成驗收。
 
-S-0 子任務：S-0-A 研究管理/架構及靜態依賴盤點；S-0-B 研究指引、Git 規範更新及審查修訂；S-0-C 研究管理制度驗收；S-0-D 版本提交及研究紀錄同步。S-1-R 專案目錄重整與相容性驗證安排於 S-1 完成後、S-2 開始前；S-1-R 不取代 S-8 共同最佳化介面研究。
+S-0 子任務：S-0-A 研究管理/架構及靜態依賴盤點；S-0-B 研究指引、Git 規範更新及審查修訂；S-0-C 研究管理制度驗收；S-0-D 版本提交及研究紀錄同步。S-1-R 在 S-1 完成後、S-2 開始前進行；S-1-R-A 已完成核准的檔案重整與初始靜態檢查；S-1-R-A-R1 已完成 helper/路徑修正、MATLAB Code Analyzer 及合成零模擬 Fixture，待獨立審查；S-1-R-B 動態驗收尚未執行並須另行授權。S-1-R 不取代 S-8 共同最佳化介面研究。
 
 以下為 S-0 至 S-9 正式研究規劃：
 
@@ -71,7 +71,7 @@ S-0 子任務：S-0-A 研究管理/架構及靜態依賴盤點；S-0-B 研究指
 
 ## 研究紀錄與實驗資料
 
-所有演算法穩定化測試均須保存，包含成功、失敗、錯誤、中止與重測；每次使用獨立 Test ID，不覆寫先前結果。S-0-C 規範未來新研究證據根目錄為 `Research/LocalEvidence/`；僅在實際研究產生證據時按需建立，不建立空目錄，也不授權搬移先前的隔離測試或歷史證據。
+所有演算法穩定化測試均須保存，包含成功、失敗、錯誤、中止與重測；每次使用獨立 Test ID，不覆寫先前結果。Research/LocalEvidence/ 已確定為本機原始證據根目錄，僅在實際研究產生證據時按需建立。正式 Test ID 為 S2-Snn-<Algorithm>-YYYYMMDD-NNN，目錄 Research/LocalEvidence/<Snn>/<TestID>/；非單次任務 TaskEvidenceID 為 S2-TASK-<Purpose>-YYYYMMDD-NNN，目錄 Research/LocalEvidence/<TaskEvidenceID>/。事件時間由呼叫者於開始時傳入，明確帶時區並記錄 Asia/Taipei 日期/時間；Research/Utilities/ helper 以原子標記避免覆寫，且不得改變 MATLAB path/RNG/CWD。獨立備份位置及還原驗收仍待確認；不授權搬移先前的隔離測試或歷史證據。
 
 每筆測試至少記錄實際日期時間、Git Commit、未提交差異或可重建快照、目的與預期、MATLAB 版本及環境、交通情境與模擬設定、演算法與參數、Traffic Seed 與 Optimizer Seed（適用時）、實際評估次數與運算時間、完整輸出／錯誤訊息／退出碼、結果、`PASS`／`FAIL`／`ERROR`／`ABORTED` 狀態、原因分析及後續方向。不得捏造未執行的結果；只有文字報告的歷史資料須標記為既有報告，不得稱為完整原始 Log。大型原始資料保留獨立備份與可追溯索引。未來單次測試使用 `Research/LocalEvidence/<研究項目>/<TestID>/`；非單次研究任務使用唯一 TaskEvidenceID（`S2-TASK-<StageItem>-YYYYMMDD-NNN`）及 `Research/LocalEvidence/<TaskEvidenceID>/`。Evidence Index 可用多列引用同一 TestID 的多份證據，每列使用唯一 EvidenceID；只記受控相對路徑與必要 SHA-256，不記個人、私人或認證資料。
 
@@ -102,7 +102,7 @@ GitHub 暫時性網路錯誤只在該 Git 操作已獲授權時有限重試：�
 
 修改前確認分支、HEAD 與工作樹；修改後檢視完整差異及 `git status --short`。Commit、Push、Pull、分支切換與合併均須使用者確認。不得任意重寫或刪除歷史；保護 `archive-original`、`legacy-history` 及既有歷史標籤，不使用 `push --all`、`push --tags` 或 mirror 同步歷史。
 
-不得提交 Xinsheng_Bade、未授權第三方程式、個人資料或憑證；不得覆寫或刪除既有實驗結果，不任意更改第三方授權聲明。歷史證據原則上不任意移動；只有使用者明確核准特定整理範圍，並保存來源、原始檔名、內容、大小、SHA-256 及完整搬移索引時，才可依核准執行。本階段僅規劃 S-1-R 搬移 CPODE 的 32 個歷史 MAT/XLSX，未授權其他資料搬移。新實驗使用唯一且可追溯的編號或檔名。已有未提交檔案視為使用者資料，未獲明確指示不得覆寫、刪除、移動或重設。
+不得提交 Xinsheng_Bade、未授權第三方程式、個人資料或憑證；不得覆寫或刪除既有實驗結果，不任意更改第三方授權聲明。歷史證據原則上不任意移動；只有使用者明確核准特定整理範圍，並保存來源、原始檔名、內容、大小、SHA-256 及完整搬移索引時，才可依核准執行。S-1-R-A 僅依本次明確核准範圍搬移 CPODE 32 個歷史 MAT/XLSX 及列於逐檔計畫的程式；其他歷史資料仍不得搬移。新實驗使用唯一且可追溯的編號或檔名。已有未提交檔案視為使用者資料，未獲明確指示不得覆寫、刪除、移動或重設。
 
 本指引建立時（2026-11-17）觀察到分支 `main`、HEAD `2f5b96b29dbdb4fb03f240c3c11b03ab74d3a7f3`，且以下檔案原已未追蹤，須保留：`Testing/run_smoke_tests.m`、`CODEX_MATLAB_TEST.m`、`CODEX_WRITE_TEST_20261115.txt`。這是建立時的工作樹紀錄，不代表日後狀態。
 

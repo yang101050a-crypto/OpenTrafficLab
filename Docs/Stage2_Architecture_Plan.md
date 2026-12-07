@@ -1,310 +1,79 @@
-# Stage2 架構規劃與靜態依賴盤點
+# Stage2 架構規劃與 S-1-R-A 重整紀錄
 
-## 範圍
-正式 Stage2 工作區以 `$MATLAB_WORKSPACE_ROOT/OpenTrafficLab_Stage2` 表示，分支為 `development/stage2-algorithm-stabilization`（Branch3）。該變數是文件占位符，不是已設定的系統環境變數；執行前須依當前本機環境確認實際工作區、分支、HEAD 及授權。Main、Branch1、Branch2 是受保護研究基準。基準 Commit 09f3ad8a5c2bf03cdeb2ae8602e56a3757e2d53a，Tree 4905cbb16ea32f424155db33374c6f34f9224801。唯讀盤點 183 個追蹤檔案。以下樹為新增文件前的實際追蹤路徑，不含忽略/未追蹤檔。未執行 MATLAB、Quick/Core、Solver、Fixture 或 Simulator；動態路徑、MATLAB path precedence、外部 API 與行為待實測。S-0-A、S-0-B 已完成並經審查為 PASS_WITH_LIMITATIONS；S-0-C 已完成，驗收 PASS_WITH_LIMITATIONS；S-0-D 尚待授權與執行；S-0 尚未正式結案。
+## 範圍與目前狀態
+本文件記錄 Branch3 的實際目錄架構及 S-1-R-A 已完成的靜態重整。正式 Stage2 分支為 development/stage2-algorithm-stabilization；起始版本為 Commit cd5bf0c4cfbc11ee066bdd689de578551ded17e1、Tree cf02dfdcc5dcc49092efc68edf3ea7849dc9f0a3。本次未建立 Commit，分支 HEAD 與 upstream 關係不變；重整後工作樹為有意保留的未提交差異。
 
-## 現有完整追蹤路徑樹
-    +drivingBehavior/generatePoissonEntryTimes.m
-    +drivingBehavior/gippsDriverModel.m
-    +drivingBehavior/intelligentDriverModel.m
-    +trafficControl/StopSign.m
-    +trafficControl/TrafficController.m
-    +trafficControl/TrafficLight.m
-    .gitattributes
-    .gitignore
-    @DrivingStrategy/DrivingStrategy.m
-    @Node/Node.m
-    @Node/roadDistanceToCenterAndLeft.m
-    AGENTS.md
-    Docs/Git_Workflow.md
-    Docs/Stage2_Return_Handoff_20261206.md
-    ExperimentSnapshots/Stage3_Section001/.gitattributes
-    ExperimentSnapshots/Stage3_Section001/Evidence_Index.md
-    ExperimentSnapshots/Stage3_Section001/P1/Manifest.md
-    ExperimentSnapshots/Stage3_Section001/P1/p1_wu_objective.m
-    ExperimentSnapshots/Stage3_Section001/P1/run_p1_test_once.m
-    ExperimentSnapshots/Stage3_Section001/P3R_repair/Manifest.md
-    ExperimentSnapshots/Stage3_Section001/P3R_repair/p3r_append_record.m
-    ExperimentSnapshots/Stage3_Section001/P3R_repair/p3r_empty_records.m
-    ExperimentSnapshots/Stage3_Section001/P3R_repair/run_p3r_section001_cpo.m
-    ExperimentSnapshots/Stage3_Section001/P3R_repair/section001_evaluate.m
-    ExperimentSnapshots/Stage3_Section001/P3R_repair/validate_p3r_recording.m
-    ExperimentSnapshots/Stage3_Section001/P3_failure/Manifest.md
-    ExperimentSnapshots/Stage3_Section001/P3_failure/run_p3_section001_cpo.m
-    ExperimentSnapshots/Stage3_Section001/P3_failure/section001_evaluate.m
-    ExperimentSnapshots/Stage3_Section001/P4A_initial_failure/Manifest.md
-    ExperimentSnapshots/Stage3_Section001/P4A_initial_failure/p4a_validate_initial_attempt.m
-    ExperimentSnapshots/Stage3_Section001/P4A_repair/Manifest.md
-    ExperimentSnapshots/Stage3_Section001/P4A_repair/p4a_append_record.m
-    ExperimentSnapshots/Stage3_Section001/P4A_repair/p4a_assert_budget.m
-    ExperimentSnapshots/Stage3_Section001/P4A_repair/p4a_empty_records.m
-    ExperimentSnapshots/Stage3_Section001/P4A_repair/p4a_section001_objective.m
-    ExperimentSnapshots/Stage3_Section001/P4A_repair/p4a_validate.m
-    ExperimentSnapshots/Stage3_Section001/P4BR_offline_recovery/Manifest.md
-    ExperimentSnapshots/Stage3_Section001/P4BR_offline_recovery/run_p4br_offline_validation.m
-    ExperimentSnapshots/Stage3_Section001/P4B_map_failure/Manifest.md
-    ExperimentSnapshots/Stage3_Section001/P4B_map_failure/run_p4b_section001_pso_map_path_failure.m
-    ExperimentSnapshots/Stage3_Section001/P4B_parse_failure/Manifest.md
-    ExperimentSnapshots/Stage3_Section001/P4B_parse_failure/run_p4b_section001_pso_initial_parse_failure.m
-    ExperimentSnapshots/Stage3_Section001/P4B_postprocess_failure/Manifest.md
-    ExperimentSnapshots/Stage3_Section001/P4B_postprocess_failure/p4b_append_record.m
-    ExperimentSnapshots/Stage3_Section001/P4B_postprocess_failure/p4b_empty_records.m
-    ExperimentSnapshots/Stage3_Section001/P4B_postprocess_failure/p4b_section001_evaluate.m
-    ExperimentSnapshots/Stage3_Section001/P4B_postprocess_failure/run_p4b_section001_pso.m
-    ExperimentSnapshots/Stage3_Section001/P4C_B1_RealSection001_PSO_InitialIntegration/Manifest.md
-    ExperimentSnapshots/Stage3_Section001/P4C_B1_RealSection001_PSO_InitialIntegration/README.md
-    ExperimentSnapshots/Stage3_Section001/P4C_B1_RealSection001_PSO_InitialIntegration/p4cb1_candidates.csv
-    ExperimentSnapshots/Stage3_Section001/P4C_B1_RealSection001_PSO_InitialIntegration/p4cb1_convergence.csv
-    ExperimentSnapshots/Stage3_Section001/P4C_B1_RealSection001_PSO_InitialIntegration/p4cb1_restore_environment.m
-    ExperimentSnapshots/Stage3_Section001/P5B_GA_Fixture_FirstFailure_20261130/Manifest.md
-    ExperimentSnapshots/Stage3_Section001/P5B_GA_Fixture_FirstFailure_20261130/README.md
-    ExperimentSnapshots/Stage3_Section001/P5B_R1_GA_FixtureRepair_20261130/Manifest.md
-    ExperimentSnapshots/Stage3_Section001/P5B_R1_GA_FixtureRepair_20261130/README.md
-    ExperimentSnapshots/Stage3_Section001/P5C_GA_AdapterMock_FirstFailure_20261130/Manifest.md
-    ExperimentSnapshots/Stage3_Section001/P5C_GA_AdapterMock_FirstFailure_20261130/README.md
-    ExperimentSnapshots/Stage3_Section001/P5C_R1_GA_AdapterMock_SecondFailure_20261130/Manifest.md
-    ExperimentSnapshots/Stage3_Section001/P5C_R1_GA_AdapterMock_SecondFailure_20261130/README.md
-    ExperimentSnapshots/Stage3_Section001/P5C_R2_GA_AdapterMock_ThirdFailure_20261130/Manifest.md
-    ExperimentSnapshots/Stage3_Section001/P5C_R2_GA_AdapterMock_ThirdFailure_20261130/README.md
-    ExperimentSnapshots/Stage3_Section001/P5C_R3R1_GA_AdapterMock_PassWithLimitations_20261203/Manifest.md
-    ExperimentSnapshots/Stage3_Section001/P5C_R3R1_GA_AdapterMock_PassWithLimitations_20261203/README.md
-    ExperimentSnapshots/Stage3_Section001/P5C_R3_GA_AdapterMock_RawXTypePreflightFailure_20261130/Manifest.md
-    ExperimentSnapshots/Stage3_Section001/P5C_R3_GA_AdapterMock_RawXTypePreflightFailure_20261130/README.md
-    ExperimentSnapshots/Stage3_Section001/README.md
-    ExperimentSnapshots/Stage3_Section001/Section001V2/Evidence_Index.md
-    ExperimentSnapshots/Stage3_Section001/Section001V2/Manifest.md
-    ExperimentSnapshots/Stage3_Section001/Section001V2/N0_Reuse_Review/Manifest.md
-    ExperimentSnapshots/Stage3_Section001/Section001V2/N0_Reuse_Review/README.md
-    ExperimentSnapshots/Stage3_Section001/Section001V2/N1_FirstBatch_FAIL/Manifest.md
-    ExperimentSnapshots/Stage3_Section001/Section001V2/N1_FirstBatch_FAIL/README.md
-    ExperimentSnapshots/Stage3_Section001/Section001V2/N1_FirstBatch_FAIL/decoder_checks.csv
-    ExperimentSnapshots/Stage3_Section001/Section001V2/N1_SecondBatch_PASS/Manifest.md
-    ExperimentSnapshots/Stage3_Section001/Section001V2/N1_SecondBatch_PASS/README.md
-    ExperimentSnapshots/Stage3_Section001/Section001V2/N1_SecondBatch_PASS/decoder_checks.csv
-    ExperimentSnapshots/Stage3_Section001/Section001V2/N1_SecondBatch_PASS/simulator_evaluations.csv
-    ExperimentSnapshots/Stage3_Section001/Section001V2/N2_CPODE/Manifest.md
-    ExperimentSnapshots/Stage3_Section001/Section001V2/N2_CPODE/README.md
-    ExperimentSnapshots/Stage3_Section001/Section001V2/N2_CPODE/candidate_records.csv
-    ExperimentSnapshots/Stage3_Section001/Section001V2/N2_CPODE/simulator_call_ledger.csv
-    ExperimentSnapshots/Stage3_Section001/Section001V2/N3_PSO/Manifest.md
-    ExperimentSnapshots/Stage3_Section001/Section001V2/N3_PSO/README.md
-    ExperimentSnapshots/Stage3_Section001/Section001V2/N3_PSO/candidate_records.csv
-    ExperimentSnapshots/Stage3_Section001/Section001V2/N3_PSO/pso_convergence.csv
-    ExperimentSnapshots/Stage3_Section001/Section001V2/N3_PSO/simulator_call_ledger.csv
-    ExperimentSnapshots/Stage3_Section001/Section001V2/N4_GA/Manifest.md
-    ExperimentSnapshots/Stage3_Section001/Section001V2/N4_GA/README.md
-    ExperimentSnapshots/Stage3_Section001/Section001V2/N4_GA/candidate_records.csv
-    ExperimentSnapshots/Stage3_Section001/Section001V2/N4_GA/ga_convergence.csv
-    ExperimentSnapshots/Stage3_Section001/Section001V2/N4_GA/ga_output_callback.csv
-    ExperimentSnapshots/Stage3_Section001/Section001V2/N4_GA/simulator_call_ledger.csv
-    ExperimentSnapshots/Stage3_Section001/Section001V2/N5_SA/Manifest.md
-    ExperimentSnapshots/Stage3_Section001/Section001V2/N5_SA/README.md
-    ExperimentSnapshots/Stage3_Section001/Section001V2/N5_SA/candidate_records.csv
-    ExperimentSnapshots/Stage3_Section001/Section001V2/N5_SA/sa_convergence.csv
-    ExperimentSnapshots/Stage3_Section001/Section001V2/N5_SA/sa_output_callback.csv
-    ExperimentSnapshots/Stage3_Section001/Section001V2/N5_SA/sa_proposal_records.csv
-    ExperimentSnapshots/Stage3_Section001/Section001V2/N5_SA/simulator_call_ledger.csv
-    ExperimentSnapshots/Stage3_Section001/Section001V2/P6_Legacy_SA/P6S0_ReadOnly_Precheck/Manifest.md
-    ExperimentSnapshots/Stage3_Section001/Section001V2/P6_Legacy_SA/P6S0_ReadOnly_Precheck/README.md
-    ExperimentSnapshots/Stage3_Section001/Section001V2/P6_Legacy_SA/P6S1_Static_Preparation/Manifest.md
-    ExperimentSnapshots/Stage3_Section001/Section001V2/P6_Legacy_SA/P6S1_Static_Preparation/README.md
-    ExperimentSnapshots/Stage3_Section001/Section001V2/P6_Legacy_SA/P6S2R_Environment_Failure/Manifest.md
-    ExperimentSnapshots/Stage3_Section001/Section001V2/P6_Legacy_SA/P6S2R_Environment_Failure/README.md
-    ExperimentSnapshots/Stage3_Section001/Section001V2/P6_Legacy_SA/P6S2_AB_Fixture_Failure/Manifest.md
-    ExperimentSnapshots/Stage3_Section001/Section001V2/P6_Legacy_SA/P6S2_AB_Fixture_Failure/README.md
-    ExperimentSnapshots/Stage3_Section001/Section001V2/README.md
-    ExperimentSnapshots/Stage3_Section001/Section001V2/shared/program_sha256.csv
-    ExperimentSnapshots/Stage3_Section001/Section001V2/shared/source_sha256.csv
-    LICENSES/CPO-DE-2.0.0-license.xml
-    OpenTrafficLabIntroductoryExample.mlx
-    Optimization/CPODE/CPODE_40_Pop20_Convergence_Curve_Run001.xlsx
-    Optimization/CPODE/CPODE_40_Pop20_Convergence_Curve_Run002.xlsx
-    Optimization/CPODE/CPODE_40_Pop20_Convergence_Curve_Run003.xlsx
-    Optimization/CPODE/CPODE_40_Pop20_Convergence_Curve_Run003_Details.mat
-    Optimization/CPODE/CPODE_40_Pop20_Convergence_Curve_Run004.xlsx
-    Optimization/CPODE/CPODE_40_Pop20_Convergence_Curve_Run004_Details.mat
-    Optimization/CPODE/CPODE_40_Pop20_Convergence_Curve_Run005.xlsx
-    Optimization/CPODE/CPODE_40_Pop20_Convergence_Curve_Run005_Details.mat
-    Optimization/CPODE/CPODE_40_Pop20_Convergence_Curve_Run006.xlsx
-    Optimization/CPODE/CPODE_40_Pop20_Convergence_Curve_Run006_Details.mat
-    Optimization/CPODE/CPODE_40_Pop20_Convergence_Curve_Run007.xlsx
-    Optimization/CPODE/CPODE_40_Pop20_Convergence_Curve_Run007_Details.mat
-    Optimization/CPODE/CPODE_40_Pop20_Convergence_Curve_Run008.xlsx
-    Optimization/CPODE/CPODE_40_Pop20_Convergence_Curve_Run008_Details.mat
-    Optimization/CPODE/CPODE_40_Pop20_Convergence_Curve_Run009.xlsx
-    Optimization/CPODE/CPODE_40_Pop20_Convergence_Curve_Run009_Details.mat
-    Optimization/CPODE/CPODE_40_Pop20_Convergence_Curve_Run010.xlsx
-    Optimization/CPODE/CPODE_40_Pop20_Convergence_Curve_Run010_Details.mat
-    Optimization/CPODE/CPODE_40_Pop20_Convergence_Curve_Run011.xlsx
-    Optimization/CPODE/CPODE_40_Pop20_Convergence_Curve_Run011_Details.mat
-    Optimization/CPODE/CPODE_40_Pop20_Convergence_Curve_Run012.xlsx
-    Optimization/CPODE/CPODE_40_Pop20_Convergence_Curve_Run012_Details.mat
-    Optimization/CPODE/CPODE_40_Pop20_Run003_Best_Simulation_Data.xlsx
-    Optimization/CPODE/CPODE_40_Pop20_Run004_Best_Simulation_Data.xlsx
-    Optimization/CPODE/CPODE_40_Pop20_Run005_Best_Simulation_Data.xlsx
-    Optimization/CPODE/CPODE_40_Pop20_Run006_Best_Simulation_Data.xlsx
-    Optimization/CPODE/CPODE_40_Pop20_Run007_Best_Simulation_Data.xlsx
-    Optimization/CPODE/CPODE_40_Pop20_Run008_Best_Simulation_Data.xlsx
-    Optimization/CPODE/CPODE_40_Pop20_Run009_Best_Simulation_Data.xlsx
-    Optimization/CPODE/CPODE_40_Pop20_Run010_Best_Simulation_Data.xlsx
-    Optimization/CPODE/CPODE_40_Pop20_Run011_Best_Simulation_Data.xlsx
-    Optimization/CPODE/CPODE_40_Pop20_Run012_Best_Simulation_Data.xlsx
-    Optimization/CPODE/CPO_DE_Optimizer.m
-    Optimization/CPODE/run_cpo10.m
-    Optimization/CPODE/run_cpo11.m
-    Optimization/CPODE/run_cpo12.m
-    Optimization/GA/run_ga.m
-    Optimization/GWO/run_gwo.m
-    Optimization/PSO/run_pso.m
-    Optimization/SA/run_sa.m
-    Optimization/START_HERE2.m
-    Optimization/Section001V2/decode_section001_v2_candidate.m
-    Optimization/Section001V2/make_section001_v2_objective.m
-    Optimization/Section001V2/run_p6n1_minimal_validation.m
-    Optimization/Section001V2/run_p6n2_cpode_integration.m
-    Optimization/Section001V2/run_p6n3_pso_integration.m
-    Optimization/Section001V2/run_p6n4_ga_integration.m
-    Optimization/Section001V2/run_p6n5_sa_integration.m
-    Optimization/Section001V2/section001_v2_config.m
-    Optimization/export_data.m
-    Optimization/plot_results.m
-    Optimization/run_START_HERE2.m
-    README.md
-    SECURITY.md
-    START_HERE.m
-    Testing/T-Junction-with-lights-trimmed.gif
-    Testing/createDrivingScenario.m
-    Testing/createFourWayJunctionNetwork.m
-    Testing/createFourWayJunctionScenario.m
-    Testing/createTJunctionNetwork.m
-    Testing/createTJunctionScenario.m
-    Testing/createVehiclesForFourWayJunction.m
-    Testing/createVehiclesForTJunction.m
-    Testing/run_smoke_tests.m
-    Testing/test.m
-    Testing/testFourWayjunction.m
-    Testing/testTjunction.m
-    initializeOTLScenario.m
-    license.txt
-    使用說明.md
+S-0 與 S-1 已結案，均為 PASS_WITH_LIMITATIONS。S-1-R-A 的目錄搬移、32 個歷史輸出歸檔及靜態路徑修正已完成。S-1-R-B 動態驗收尚未執行；S-1-R 仍進行中。S-2～S-9 尚未開始。
 
-## 實際用途及分類
-- 根目錄/START_HERE.m：加入根目錄與 Testing path；initializeOTLScenario.m 為模擬初始化支援。README 描述 R2020b，研究指引指定 R2026a，非本機版本驗證。
-- Optimization/GA、PSO、SA：各自 run_*.m Solver 入口，呼叫 MATLAB ga、particleswarm、simulannealbnd，依賴相關 Toolbox；GWO runner 使用自訂 GWO_Core local function，不是 MATLAB 內建 Solver。
-- Optimization/CPODE：CPO_DE_Optimizer.m 自訂通用核心、run_cpo10/11/12，及 32 個既有 MAT/XLSX 輸出。
-- Optimization/START_HERE2.m：Main 歷史四向場景與 Cost；固定需求、100 秒模擬、四相位檢查、停止時間與虛擬排隊懲罰；非通用演算法。
-- Optimization/Section001V2：8 個 Stage3 初步整合檔，3 個場景/解碼/Cost，5 個 bounded 入口。
-- export_data.m/plot_results.m：歷史匯出/繪圖；依賴 Run012 MAT 或 CWD 相對路徑。
-- Testing/create*：四向/T 型幾何、網路、交通需求及場景建構；與測試混放。run_smoke_tests.m 為 Quick/Core；其他 test*.m 含手動示範/舊腳本。
-- @Node、@DrivingStrategy、+trafficControl、+drivingBehavior：路網、車輛策略、號誌及駕駛功能；部分 drivingBehavior 未見直接限定呼叫，動態用途未知，保留待查。
-- ExperimentSnapshots/Stage3_Section001：97 個 Stage3 快照、失敗/修復/整合紀錄、索引、CSV、SHA；不可改動。
-- Docs、README、授權及展示資產：流程、研究/使用文件、授權及示例。
+## 研究定位與架構原則
+交通環境定義研究問題；演算法應透過通用介面適應場景，而不是場景配合個別演算法。Section001/V2 是固定週期優先研究場景之一，不是唯一研究條件。未來仍可能研究 Section001/V1、其他路口、可變週期及不同時相數量；Optimization/Common 的正式 API 留待 S-8。
 
-分類：A 通用演算法核心：CPO_DE_Optimizer.m 是自訂 CPO-DE；GWO_Core 是 run_gwo.m 內自訂 local function。B Solver/runner：GA 呼叫 MATLAB ga，PSO 呼叫 particleswarm，SA 呼叫 simulannealbnd；GWO runner 呼叫自訂 GWO_Core；CPO-DE runner 使用自訂 CPO_DE_Optimizer。GA/PSO/SA 依賴相關 MATLAB Toolbox；GWO/CPO-DE 使用自訂核心。其他 runner、交通模擬器及環境可能另有 Toolbox 依賴，完整清單待實際驗證，不宣稱 Toolbox 驗收通過。C 場景為 Section001V2 config 及 Testing 路口工廠。D 候選轉換為 decode_section001_v2_candidate.m（維度、rounding、末相位派生及總和檢查）。E Cost 為 START_HERE2.m 及 make_section001_v2_objective.m。F 模擬為 initializeOTLScenario、@Node、@DrivingStrategy、trafficControl、drivingBehavior。G 外部介接為 Section001V2 Objective 的版本檢查/外部呼叫。H 驗收為 run_smoke_tests；P6N1–N5 是 Stage3 初步入口。I 輸出為 export_data、plot_results、CPODE 舊結果與 P6N 報表。J 歷史證據為 snapshots、MAT/XLSX、Manifest。K 待確認為部分 drivingBehavior 與手動腳本用途。
+虛擬排隊、場外等待、延後生成、未服務需求、模擬終點未完成通行、Cost 合理性、懲罰機制、RNG、整數與邊界、公平評估預算及最佳解一致性均保留為研究問題。Section001/V2 的存在或 S-1-R-A 路徑搬移，不代表 Cost 已完善、演算法已通用或動態相容性已驗收。不得因場景切換而忽略虛擬排隊及未服務需求。
 
-## 架構混雜證據
-1. Optimization 混有通用 optimizer、Main 四向 Cost、Section001 adapter、輸出工具及歷史結果。
-2. Section001V2 的 3 個場景/解碼/Cost 與 5 個整合入口均放在 Optimization。
-3. Testing 混有場景工廠、交通生成、展示腳本與 Quick/Core。
-4. CPODE 混放核心、runner 及 32 個輸出。
-5. plot_results.m 以 CWD 下演算法相對路徑讀檔，runner 輸出在 Optimization 子目錄，存在路徑不一致風險；未執行驗證。
-6. run_smoke_tests.m 約 45–92、134–148 行檢查路徑，178 行 Core 呼叫 START_HERE2；搬動依賴會影響驗收。
-7. Section001V2 使用 mfilename/fileparts、addpath、which、環境變數及外部路徑；搬移改目錄層數及證據輸出。
-8. 僅發現 section001_evaluate.m 在 P3_failure/P3R_repair 兩快照同名；repo-wide genpath 可能 shadowing，不將 snapshots 加入 MATLAB path。
-9. 搜尋涵蓋 addpath、genpath、rmpath、cd、pwd、mfilename、fileparts、fullfile、run、load、save、fopen、readtable、writetable、exist、isfile、isfolder、which；未見直接 run()。動態依賴可能漏查。
-
-## MATLAB 路徑與依賴風險
-| 來源位置 | 依賴/影響 | 後續 |
+## 實際目錄決策
+| 領域 | 目前位置及責任 | 狀態與限制 |
 |---|---|---|
-| START_HERE.m 約 2–3 行 | mfilename/fileparts 推根並加 Testing；移動改根路徑 | 優先更新可安全修改的呼叫者；只有正式程式/回歸測試/必要外部契約實際依賴舊路徑時才留薄 wrapper；核 which/path。 |
-| START_HERE2.m 約 12–14 行 | 加根/Testing path，依賴場景程式 | 優先更新可安全修改的呼叫者；只有正式程式/回歸測試/必要外部契約實際依賴舊路徑時才留薄 wrapper。 |
-| run_ga.m 約 4–6、27 行 | addpath Optimization，呼叫 ga(@START_HERE2,...) | 核目標查找與 Toolbox。 |
-| PSO/SA/GWO runners | PSO/SA 使用 Toolbox Solver；GWO 使用自訂 local GWO_Core；皆須核 RNG/輸出路徑 | 逐入口核 RNG/which/輸出。 |
-| CPO_DE_Optimizer.m 約第 2 行 | ObjectiveFcn、LB/UB/options、InitialPopulation、projection、MaxFE | core 保持場景無關。 |
-| section001_v2_config.m 約 16–52 行 | 週期/相位、bounds、Traffic Seed、Cost、外部版本 | 保留 Section001/V2 識別。 |
-| decode_section001_v2_candidate.m 約 14–67 行 | 維度、rounding、末相位、整數/總和檢查 | 搬後比對規則及邊界。 |
-| make_section001_v2_objective.m 約 21–55、63–101、203–220 行 | 預算/候選、外部 genpath、which/feval、Git Commit/dirty check | 只修必要路徑，保留版本檢查。 |
-| P6N1 | OTL_SECTION001_V2_SOURCE_ROOT、OTL_P6N1_EVIDENCE_DIR、mfilename 推根 | 搬動影響根層數/證據路徑。 |
-| P6N2–N5 | OPENTRAFFICLAB_*、addpath、pwd/cd cleanup、optimizer path；N3/N4/N5 是 PSO/GA/SA | 記變數名稱，不讀秘密值；驗證輸出路徑。 |
-| run_smoke_tests.m | required-files/path/which 清單，Core 呼叫 START_HERE2 | 保留入口；S-1-R 才更新/執行。 |
-| plot_results.m | CWD 相對路徑與 runner 輸出不同 | 核資料契約後優先更新呼叫者/定位；只有證明正式入口依賴舊路徑時才留薄 wrapper。 |
-| export_data.m | mfilename 定位 CPODE、讀 Run012 MAT、Java lock/表格輸出 | 先封存 SHA 再驗。 |
-| createVehiclesForFourWayJunction.m | RNG isolation、Poisson helper、DrivingStrategy | S-1-R 比較，S-4 測 RNG。 |
-| createVehiclesForTJunction.m | 靜態見 rng(0)，未見恢復 | S-4 調查，不在本次修正。 |
+| 演算法 | Optimization/GA/、PSO/、SA/、GWO/、CPODE/ | 搜尋核心及 runner 保留；未進行 S-2～S-9。Optimization/Common/ 未建立。 |
+| Section001 V2 | Scenarios/Section001/V2/ | config、decoder、objective 集中於場景目錄；外部來源檢查與研究設定保持原契約。 |
+| Legacy 四向路口 | Scenarios/LegacyFourWay/；目標函式在 Objective/START_HERE2.m | 與 Section001/V1 分開；既有 500 秒虛擬排隊懲罰等 Cost 行為未授權改動。 |
+| Legacy T 型路口 | Scenarios/LegacyTJunction/ | 獨立歷史場景；既有 rng(0) 行為保留至 S-4。 |
+| Fixture | Scenarios/Fixtures/ | createDrivingScenario.m 為手動示範所用的 drivingScenario fixture。 |
+| 模擬支援 | Simulation/ | @Node、@DrivingStrategy、+trafficControl、+drivingBehavior 結構原樣保留；路徑根設在 Simulation 父層。 |
+| 測試入口 | Testing/run_smoke_tests.m | Quick/Core 穩定入口保留；本次只改必要路徑及檔案期待，沒有執行。 |
+| 整合入口 | Testing/IntegrationTests/Section001V2/ | P6N1～P6N5 檔案移位並更新必要根目錄/場景路徑；未執行。 |
+| 手動示範 | Testing/ManualExamples/ | 原腳本移位；GIF 留在 Testing/，README 連結維持有效。 |
+| 分析 | Analysis/ | export_data.m 與 plot_results.m 獨立於演算法目錄；新輸出放 LocalEvidence。 |
+| 歷史快照 | ExperimentSnapshots/Stage3_Section001/ | 97 個追蹤檔原位保留，不加入 MATLAB path。 |
+| CPO-DE 舊輸出 | ExperimentSnapshots/Historical/CPODE/ | 32 個 MAT/XLSX 唯讀歸檔，含公開 Manifest.csv、README.md。 |
+| 研究規範與證據 | Research/、Research/LocalEvidence/ | LocalEvidence 是本機證據根目錄；獨立備份位置及還原驗收仍待確認。 |
+| 新演算法/任務輸出 | Research/LocalEvidence/<Snn>/<TestID>/ 或 Research/LocalEvidence/<TaskEvidenceID>/ | Research/Utilities/ 輔助函式依 S-0 TestID/TaskEvidenceID 規則原子配置；本次 runner 未執行。 |
 
-環境變數只列名稱：OTL_SECTION001_V2_SOURCE_ROOT、OTL_P6N1_EVIDENCE_DIR、OPENTRAFFICLAB_*；未讀目前值。外部模擬器由設定注入，參照版本 6e42dee...，本次未進入/執行。可能使用 Global Optimization Toolbox、Automated Driving Toolbox、table/Excel、graphics/exportgraphics/savefig、Java；確切版本待實測。export_data.m 引用 Run012 Details MAT；32 個 CPODE MAT/XLSX 是舊輸出。未見根目錄絕對 Windows 路徑硬編碼是靜態結論，不排除動態依賴。
+完整的實際路徑清單與逐檔結果保存在本任務忽略目錄中的 Post_Migration_Tree.txt、Migration_Result.csv 及 Post_Migration_Manifest.csv。
 
-## 建議目標目錄樹
-這是規劃；本次不建立空目錄或搬程式。Research/LocalEvidence/ 是 .gitignore 排除的未來本機證據位置，只在實際產生新研究證據時按需建立；不在本次建立，也不因此搬移既有隔離或歷史資料。
-    OpenTrafficLab_Stage2/
-    ├─ Optimization/
-    │  ├─ GA/
-    │  ├─ PSO/
-    │  ├─ SA/
-    │  ├─ GWO/
-    │  ├─ CPODE/
-    │  └─ Common/（單一共用目錄；共同 API 留待 S-8）
-    ├─ Scenarios/
-    │  ├─ Section001/
-    │  │  └─ V2/（目前版本；V1 僅未來核准且有研究需求時才引入）
-    │  ├─ LegacyFourWay/（獨立舊場景，不代表 Section001/V1）
-    │  ├─ LegacyTJunction/（獨立舊場景）
-    │  └─ Fixtures/
-    ├─ Simulation/{@Node,@DrivingStrategy,+trafficControl,+drivingBehavior}/
-    ├─ Testing/{AlgorithmTests,ScenarioTests,IntegrationTests/Section001V2,ManualExamples}/
-    │  └─ run_smoke_tests.m（穩定入口）
-    ├─ Research/（研究規範、計畫、紀錄範本、索引；LocalEvidence/ 僅供未來新證據按需建立）
-    ├─ Analysis/（統計及視覺化程式；S-1-R 確認路徑）
-    ├─ ExperimentSnapshots/
-    │  ├─ Stage3_Section001/（既有 97 個追蹤檔原位保護）
-    │  └─ Historical/CPODE/（S-1-R 規劃歸檔 32 個輸出；本次不建立）
-    ├─ Docs/、LICENSES/、根目錄文件/示例
+## 原始檔案搬移對照
+本次以起始版本的 189 個追蹤檔案作逐檔清冊：109 個 KEEP、16 個 KEEP_AND_PATH_UPDATE、51 個 MOVE、13 個 MOVE_AND_PATH_UPDATE。共 64 個原始檔案搬移；另有 29 個程式或文件依賴需更新路徑。每個來源、目的地、原始 SHA-256、Git blob、呼叫者、必要路徑變更及保護理由均記於忽略目錄的 Migration_Plan.csv；前後大小與雜湊記於前後 Manifest 及 Migration_Result。
 
-Optimization 放通用搜尋核心及 adapter，不引用特定路口或 Section001 變數。Scenarios 定義場景模型版本、路口、需求、搜尋維度、解碼/可行性及 Cost。Section001/V2 是現行版本；若未來核准研究舊模型，才建立 V1；V1/V2 是場景模型版本，程式修訂仍由 Git Commit 識別。LegacyFourWay、LegacyTJunction 各自保留來源與用途，不視為 Section001/V1。Simulation 提供路網、車輛、號誌及動態。Testing 驗證算法、場景、整合。Research 管研究規範、計畫、紀錄範本及證據索引；Analysis 管統計與視覺化；ExperimentSnapshots 管歷史來源。依賴方向建議 Testing → Optimization + Scenarios → Simulation；Optimization core 不依賴 Scenarios/Testing。
-
-## 檔案搬移對照規劃
-| 現路徑 | 建議目標/動作 | 驗證與限制 |
+| 原始位置 | 實際位置/動作 | 目的 |
 |---|---|---|
-| Optimization/GA/run_ga.m | 原位。 | 核目標函式、Toolbox、which。 |
-| Optimization/PSO/run_pso.m | 原位。 | 核 RNG、Toolbox、輸出。 |
-| Optimization/SA/run_sa.m | 原位。 | 保留 RNG stream。 |
-| Optimization/GWO/run_gwo.m | 原位。 | 保留自訂 local GWO_Core 同檔。 |
-| Optimization/CPODE/CPO_DE_Optimizer.m、run_cpo10/11/12.m | 原位。 | core 保持場景無關。 |
-| Optimization/CPODE 內 12 個 Convergence XLSX、10 個 Details MAT、10 個 Best Simulation XLSX | S-1-R 規劃移至 ExperimentSnapshots/Historical/CPODE/。 | 搬前建完整 Manifest；比對來源/目標檔名、路徑、大小、SHA-256、來源 Commit、可確認研究來源及限制。內容和 SHA 必須一致，不改 MAT/XLSX、不補造設定、不宣稱缺原始 Log 的資料可完整重現。核對讀取者及輸出編號防覆寫。 |
-| Optimization/START_HERE2.m | S-1-R 規劃移至 Scenarios/LegacyFourWay/Objective/；依 caller 更新路徑。 | 優先更新可安全修改的呼叫者；只有正式程式/回歸測試/必要外部契約實際依賴舊路徑時才留薄 wrapper，並驗證不遞迴、不 shadow。 |
-| Optimization/run_START_HERE2.m | 確認型態後規劃移至 Testing/ManualExamples/。 | 核 CWD/輸出及可更新的呼叫者；只有找到必要既有依賴才留 wrapper；歷史追溯由 Git branch/history 及搬移索引保存。 |
-| Optimization/Section001V2/section001_v2_config.m | Scenarios/Section001/V2/ 同名。 | 保留 V2 來源。 |
-| Optimization/Section001V2/decode_section001_v2_candidate.m | Scenarios/Section001/V2/ 同名。 | 比較 bounds、rounding、週期。 |
-| Optimization/Section001V2/make_section001_v2_objective.m | Scenarios/Section001/V2/ 同名。 | 保留外部 Commit/dirty、which/feval。 |
-| Optimization/Section001V2/run_p6n1_minimal_validation.m | Testing/IntegrationTests/Section001V2。 | 修 root 深度/證據路徑。 |
-| Optimization/Section001V2/run_p6n2_cpode_integration.m | Testing/IntegrationTests/Section001V2。 | 修 CPODE path/CWD/budget。 |
-| Optimization/Section001V2/run_p6n3_pso_integration.m | Testing/IntegrationTests/Section001V2。 | 核 PSO/Toolbox/cd cleanup。 |
-| Optimization/Section001V2/run_p6n4_ga_integration.m | Testing/IntegrationTests/Section001V2。 | 核 GA/Toolbox/root。 |
-| Optimization/Section001V2/run_p6n5_sa_integration.m | Testing/IntegrationTests/Section001V2。 | 核 SA/Toolbox/RNG/cleanup。 |
-| Testing/createDrivingScenario.m | Scenarios/Fixtures 或 LegacyFourWay，依 caller 確認。 | 優先更新 caller；只有證明必要的舊路徑依賴時才保留薄 wrapper。 |
-| Testing/createFourWayJunctionScenario.m、createFourWayJunctionNetwork.m、createVehiclesForFourWayJunction.m | Scenarios/LegacyFourWay。 | 核引用/RNG。 |
-| Testing/createTJunctionScenario.m、createTJunctionNetwork.m、createVehiclesForTJunction.m | Scenarios/LegacyTJunction。 | 核引用/rng(0)。 |
-| Testing/run_smoke_tests.m | 原位。 | 保留 Quick/Core 及 required-files/which 契約。 |
-| Testing/test.m、testFourWayjunction.m、testTjunction.m | Testing/ManualExamples，保留原檔名。 | 先核腳本相依/輸出。 |
-| Testing/T-Junction-with-lights-trimmed.gif | ManualExamples 同資產或原位。 | 核 README 連結。 |
-| 根 @Node/@DrivingStrategy、+trafficControl/+drivingBehavior、roadDistanceToCenterAndLeft.m | Simulation 對應 class/package。 | 保名稱，核 dispatch/caller。 |
-| initializeOTLScenario.m | Simulation/ 同名。 | S-1-R 先更新可安全更新的呼叫者；僅有必要既有依賴時保留根位置 wrapper；核 dispatch/path，避免重複實作。 |
-| Optimization/export_data.m、plot_results.m | 獨立 Analysis/ 模組；具體子路徑由 S-1-R 確認。 | Research 專注研究管理文件及索引；Analysis 放統計/視覺化程式。核 CWD、MAT/XLSX 歷史讀取者與輸出位置；只在實際必要時留入口 wrapper。 |
-| README/SECURITY/AGENTS/Docs/LICENSES/license/MLX | 原位。 | 保引用與授權。 |
-| ExperimentSnapshots/Stage3_Section001 全目錄 | 永久原位。 | 97 項不搬、不改、不加 MATLAB path。 |
+| Optimization/Section001V2/{section001_v2_config,decode_section001_v2_candidate,make_section001_v2_objective}.m | Scenarios/Section001/V2/ | 場景設定、候選解碼及 objective 按責任集中。 |
+| Optimization/Section001V2/run_p6n1...run_p6n5...m | Testing/IntegrationTests/Section001V2/ | 整合入口與場景模型分開。 |
+| Optimization/START_HERE2.m | Scenarios/LegacyFourWay/Objective/START_HERE2.m | 保留歷史四向路口 objective 原始責任。 |
+| Testing/createFourWayJunction*.m、createVehiclesForFourWayJunction.m | Scenarios/LegacyFourWay/ | 同一 Legacy 場景的建置及需求生成。 |
+| Testing/createTJunction*.m、createVehiclesForTJunction.m | Scenarios/LegacyTJunction/ | 同一 Legacy 場景的建置及需求生成。 |
+| Testing/createDrivingScenario.m | Scenarios/Fixtures/ | 通用 Driving Scenario fixture；已確認唯一 repo 內呼叫者為手動示範 test.m。 |
+| 根目錄 @Node/、@DrivingStrategy/、+trafficControl/、+drivingBehavior/、initializeOTLScenario.m | Simulation/ 下保留相同 class/package 名稱 | MATLAB class/package 專用資料夾層級保留，只把 Simulation 父層作為 path root。 |
+| Testing/test*.m、Optimization/run_START_HERE2.m | Testing/ManualExamples/ | 手動演示入口與正式 Quick/Core 分開。 |
+| Optimization/export_data.m、plot_results.m | Analysis/ | 分析工具從 optimizer/runner 目錄分離。 |
+| Optimization/CPODE/ 下 32 個指定 MAT/XLSX | ExperimentSnapshots/Historical/CPODE/ | 只讀歷史輸出歸檔，檔名及檔案位元內容保留。 |
+| Optimization/GA/、PSO/、SA/、GWO/、CPODE/ 演算法程式 | 原位 | 搜尋核心及 runner 保留於 Optimization。 |
+| Testing/run_smoke_tests.m、Research 規範、Git/授權文件、97 個快照、根目錄示範文件 | 原位 | 保持穩定入口、研究索引、授權及歷史證據。 |
 
-表涵蓋主要 MATLAB 程式及全部八個 Section001V2 檔案；是規劃，不是搬移。完整呼叫圖仍須 S-1-R 前核對。
-## 保留、外部模擬器及相容性
-ExperimentSnapshots/Stage3_Section001 的 97 個追蹤檔原位保留。CPODE 32 個舊輸出是規劃移入 ExperimentSnapshots/Historical/CPODE/的指定歷史資料；只依 S-1-R Manifest 搬移，保留檔名、內容、大小、SHA-256、來源 Commit/研究來源/限制，不修改檔案內容。Section001 是場景，V2 是現行場景模型版本；未來只有核准且有研究需求才引入 V1，不建立空的 V1/V3/Section002/003。LegacyFourWay、LegacyTJunction 各自保留來源及用途，不併入 Section001/V1。
-相容入口採最小必要原則：可安全更新呼叫者時直接更新引用；只有正式程式、回歸測試或明確必要外部契約實際依賴舊路徑時才保留薄 wrapper。每個 wrapper 記錄依賴證據並驗證不遞迴、不 shadow、不複製實作。Testing/run_smoke_tests.m 保留為穩定回歸入口。START_HERE2 等其他入口由 S-1-R 根據實際呼叫圖決定是否保留 wrapper；舊入口的歷史追溯由 Branch1、Branch2、Git 歷史及搬移索引負責。
-外部模擬器不複製/下載/修改；Section001V2 介接需保留來源 Commit/Tree、dirty check、注入路徑及授權依據。
+## MATLAB 路徑、呼叫者與依賴
+路徑調整採明確根目錄與最小必要目錄，不使用 repository-wide genpath。演算法 runner 依用途加入 Optimization、LegacyFourWay Objective、Simulation、Research/Utilities 及相應場景目錄，不再把 Testing 當 evidence helper 路徑；Section001V2 入口從新位置推算專案根目錄並明確加入 Section001/V2 與必要 optimizer 路徑。P6N2/P6N3 現在都明確宣告 Scenarios/Section001/V2。Smoke 與手動示範只加入各自所需路徑。ExperimentSnapshots/、Research/LocalEvidence/、其他 Worktree 與外部模擬器未加入新 MATLAB path 設定。
 
-## S-1、S-1-R、S-8
-S-1 封存受保護 worktree 的 branch/Commit/Tree/status/upstream、算法/場景/Cost SHA、refs/tags、環境/Toolbox、三種歷史基準、CPODE 32 個歷史輸出清單/Manifest 及其他既有證據索引；區分歷史文字報告/原始 Log，禁止覆寫。
-S-1-R 在 S-1 後、S-2 前：核准逐檔表並留前後 SHA；只改必要 addpath/fullfile/mfilename/CWD/load/save/which/輸出路徑；比對算法、場景、解碼、Cost；先為 32 個 CPODE 輸出建立完整 Manifest，搬至 ExperimentSnapshots/Historical/CPODE/ 後核檔名、大小、SHA、來源 Commit、來源/限制及搬移清單；分析 export_data.m、plot_results.m 和其他讀取者；測 runner Run 編號防覆寫是否仍辨識歸檔檔案並設計新輸出識別，本次 S-0-C 制度驗收不修改 runner。Wrapper 僅限證明有必要的舊呼叫契約；可更新 caller 時不新增 wrapper。保留 Testing/run_smoke_tests 穩定入口，掃描重名/shadowing；另行授權後執行 Quick/Core、固定條件重整前後比較及 P6N1–N5 入口驗收；核 97 個 snapshots/內容、其他歷史 refs/worktrees。Main 基準：PhaseSeconds [15 15 15 15]、Cost 7321 秒、TotalGeneratedCars 77、EnteredCount 64、VirtualQueueCount 13、NoMotionStrategyCount 0、RNG Isolation True。未授權/未執行不可宣稱通過。本次不搬移程式或輸出。
-S-1-R 僅整理目錄及必要路徑，不取代 S-8。S-8 才定義 Bounds、候選編碼、Objective contract、初始化、Optimizer RNG、預算、停止、回傳/統計/錯誤語意，以五種 adapter 驗收；核心不依賴 Section001。
+START_HERE.m、移動後的 START_HERE2.m、initializeOTLScenario.m、五演算法 runner、P6N1～P6N5、Quick/Core、手動示範與 Analysis 工具已依逐檔依賴分析更新路徑。S-1-R-A-R1 將兩個 evidence helper 移至 Research/Utilities，舊 Testing 路徑移除；GA/PSO/SA/GWO/CPO-DE 及 Analysis 呼叫者都改為顯式加入該路徑，並在昂貴搜尋/處理之前配置 TaskEvidenceID。P6N2/P6N3 的 scenarioFolder 未宣告缺陷已修正。MATLAB R2026a Code Analyzer 與合成 helper Fixture 已執行；沒有執行正式 runner、Quick/Core、Decoder、Objective、Simulator、Optimizer 或 Solver，故不宣稱完整動態路徑相容性。
 
-## 本次不做、待決與限制
-本次只局部修訂授權的研究管理文件與 .gitignore；不搬/改名/建立 LocalEvidence 或其他目標空目錄，不改算法/Cost/交通/測試程式/模擬器，不執行 MATLAB/Quick/Core/Solver/Fixture/Simulator，不改 snapshots、不複製專題。
-待決：必要 wrapper 名單及保留期、Legacy 場景具體歸屬、createDrivingScenario 位置、MATLAB class/package 搬移可行性、Analysis 實際子目錄、新實驗輸出定位、CPODE 歷史輸出備份、大型證據獨立備份位置、MATLAB/Toolbox 環境、Seed/MaxFE/Population/Iteration/容差/重複數、Section001 命名及 Cost/限制版本、外部模擬器相容性。
-靜態搜尋不能確認 MATLAB path/CWD、隱式 class/package dispatch、handles、eval、Toolbox、MLX 內嵌內容、外部 API/實際輸出。相對路徑問題是風險推論；S-1-R/S-2 須依授權實測。
+Analysis/export_data.m 指向已封存 Run012 Details MAT，仍以已保存資料作匯出，不重跑模擬；輸出位置為新的本機證據目錄。Analysis/plot_results.m 保留原腳本呼叫方式與繪圖用途，改用專案根目錄定位五個具名歷史 XLSX；若缺檔會列出缺失路徑並停止，不替換不同 Run 或設定，也不重跑補資料。原程式預期的五個歷史 20-iteration 輸入均不存在。若輸入齊備，衍生圖檔規劃寫入唯一本機 ANALYSIS TaskEvidenceID 目錄，不寫入歷史歸檔。
+
+repo 內靜態 caller 可更新，故本次不新增舊路徑 wrapper。外部呼叫者是否依賴舊路徑未知；相對 MATLAB path、class/package dispatch、工具箱、工作目錄和外部環境仍需 S-1-R-B 驗證。未見直接 run() 呼叫不等於已驗證所有 MATLAB 動態依賴。
+
+## 輸出及歷史資料保護
+CPO-DE 的 32 個歷史輸出按 S-1-A Manifest 原位元搬移；公開 Manifest 記錄原始/封存相對路徑、原始檔名、大小、SHA-256、Git blob、來源 Commit、證據類型、已知來源及限制。公開 README 將其列為唯讀歷史資料；不代表目前演算法正式驗收。Run012 收斂 XLSX 缺少 RunID/RandomSeed 關聯欄位，不宣稱來源已完整證實。Run012 的 774.05 秒進場停等、4000 秒虛擬排隊懲罰及 800 秒診斷填值是依現有資料推導，仍須逐車原始欄位核對，不能視為已完成的新驗證。
+
+分析工具不把新輸出寫回歷史目錄。CPO-DE RunID allocator 先驗證必要 Manifest 欄、32 列與資料檔清單、大小、SHA-256、Run001～Run012；再掃描 LocalEvidence 中既有 CPO-DE Run 檔及持久 registry marker，以原子 createNewFile 配置下一號。Status metadata 保留 ALLOCATED/SAVED/ERROR/ABORTED/UNKNOWN，不刪除已配置編號。TestID/TaskEvidenceID 以事件開始時間及 Asia/Taipei 日期建立，原子 marker 防碰撞，路徑 canonical check 避免離開 worktree。這些行為已由合成 Fixture（含負向 Manifest、碰撞及兩個獨立 MATLAB 行程）驗證；正式 CPO-DE runner 與真實歸檔 allocator 路徑尚未執行。
+
+## S-1-R 靜態完成條件與動態待驗
+本次靜態範圍包括：189 個來源逐檔去向；64 個搬移檔案；必要程式路徑差異；32 個歷史輸出大小/SHA/Git blob；97 個 Stage3 快照；21 個外部來源檔案；四 Worktree、受保護 refs、Stage2 未暫存差異；新舊路徑與未追蹤檔案檢查。詳細逐項結果以本機 S-1-R-A TaskEvidence 為準。
+
+仍待另行授權的 S-1-R-B 動態驗收至少包括：Quick 29/29；Core 一次且固定候選 Cost 7321、PhaseSeconds [15 15 15 15]、77/64/13/0、RNG isolation、進場停等 821 秒、虛擬排隊懲罰 6500 秒；Decoder 八項；P6N1 兩個固定候選與相同外部版本；歸檔 Run012 三檔讀取及逐車 Cost 欄位核對；MATLAB path、class/package dispatch、入口及 shadowing；P6N2～P6N5 新路徑與輸出；輸出防覆寫的隔離 fixture。Core/P6N1 比較仍使用 1e-9 秒絕對容差、整數與相位精確比較；Runtime 只觀察。建議正式交通模擬總數最多三次（Core 1、P6N1 2），不是本次授權。真正 Solver/Simulator 工作另需單獨預算與授權。
+
+## 尚待確認的架構決策與限制
+- Optimization/Common 的正式 API、五演算法 adapters 與 S-8 驗收。
+- MATLAB 執行環境與 Toolbox 的動態可用性、class/package dispatch、path precedence、CWD 還原及外部 caller。
+- 外部模擬器使用/再散布授權、介面相容性；本次未讀取或執行外部程式。
+- 獨立證據備份位置與還原驗收。
+- 正式研究的 Seed、MaxFE、Population、Iteration、容差、重複數，以及 Section001 Cost/限制版本。
+- 歷史收斂檔缺少來源關聯；Run012 Cost 分解仍待逐車欄位核對。
+- 本次不更新 Research/Evidence_Index.csv，不改歷史 Stage3 文件；完整重整前後清單、差異及證據雜湊保存在忽略的 TaskEvidence 目錄。
+
+S-1-R-A 不執行 MATLAB、Quick/Core、Decoder、Objective、Simulator、Optimizer、Solver、Fixture 或 P6N runner；不 staging、不建立 Commit、不 Push、不 Fetch/Pull、不開始 S-2。靜態搬移完成不代表動態相容性驗收成功。

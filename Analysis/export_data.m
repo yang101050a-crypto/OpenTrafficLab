@@ -1,12 +1,19 @@
 % export_data.m - 從指定 Run 的保存檔匯出，不重新模擬
 clear; clc;
+eventStartTime = datetime('now', 'TimeZone', 'Asia/Taipei');
 
 % 1. 指定要匯出的原始 Run（請依實際檔名修改）
 runDetailsFile = 'CPODE_40_Pop20_Convergence_Curve_Run012_Details.mat';
 
-currentFolder = fileparts(mfilename('fullpath'));
-detailsDir = fullfile(currentFolder, 'CPODE');
-detailsPath = fullfile(detailsDir, runDetailsFile);
+analysisFolder = fileparts(mfilename('fullpath'));
+projectRoot = fileparts(analysisFolder);
+archiveDir = fullfile(projectRoot, 'ExperimentSnapshots', ...
+    'Historical', 'CPODE');
+detailsPath = fullfile(archiveDir, runDetailsFile);
+researchUtilitiesFolder = fullfile(projectRoot, 'Research', 'Utilities');
+addpath(researchUtilitiesFolder);
+[taskEvidenceID, saveDir] = createStage2EvidenceDirectory(projectRoot, ...
+    'TASK', 'POSTPROCESS', 'CPODE', eventStartTime);
 
 if ~exist(detailsPath, 'file')
     error('export_data:RunFileNotFound', ...
@@ -83,7 +90,10 @@ Setting_Names = {
     'Real_Total_Wait_Time_sec';
     'Optimizer_Cost_sec';
     'Total_Elapsed_sec';
-    'Record_Source'
+    'Record_Source';
+    'Task_Evidence_ID';
+    'Event_Start_Time';
+    'Event_Time_Zone'
     };
 
 Setting_Values = {
@@ -109,25 +119,23 @@ Setting_Values = {
     num2str(d.RealTotalWaitTime_sec, '%.10g');
     num2str(d.OptimizerCost_sec, '%.10g');
     num2str(runData.TotalElapsedSeconds, '%.10g');
-    'Captured during the selected optimization Run; no re-simulation'
+    'Captured during the selected optimization Run; no re-simulation';
+    taskEvidenceID;
+    char(eventStartTime);
+    eventStartTime.TimeZone
     };
 
 settingsTable = table(Setting_Names, Setting_Values, ...
     'VariableNames', {'Parameter','Value'});
 
 % 4. 匯出 Excel；既有檔案一律保留，不覆蓋
-saveDir = detailsDir;
-if ~exist(saveDir, 'dir')
-    mkdir(saveDir);
-end
+
 
 baseName = [char(string(runData.Algorithm)), '_', ...
     num2str(runData.MaxIterations), '_Pop', ...
     num2str(runData.PopulationSize), '_', ...
     char(string(runData.RunID)), '_Best_Simulation_Data'];
 
-runNum = 1;
-reservePath = '';
 while true
     if runNum == 1
         fileName = [baseName, '.xlsx'];
@@ -135,13 +143,8 @@ while true
         fileName = [baseName, '_v', num2str(runNum), '.xlsx'];
     end
     savePath = fullfile(saveDir, fileName);
-    reservePath = fullfile(saveDir, [fileName, '.reserve']);
-
-    if ~exist(savePath, 'file') && ~exist(reservePath, 'file')
-        reserveFile = javaObject('java.io.File', reservePath);
-        if reserveFile.createNewFile()
-            break;
-        end
+    if ~exist(savePath, 'file')
+        break;
     end
     runNum = runNum + 1;
 end
@@ -155,17 +158,12 @@ try
     disp(['來源 MAT 檔：', detailsPath]);
     disp(['Excel 檔案：', savePath]);
     disp(['Run ID：', char(string(runData.RunID)), ...
+        ' | TaskEvidenceID：', taskEvidenceID, ...
         ' | RandomSeed：', num2str(runData.RandomSeed)]);
     disp(['生成車輛數：', num2str(d.TotalGeneratedCars), ...
         ' | 成功進場：', num2str(d.EnteredCount), ...
         ' | 虛擬排隊：', num2str(d.VirtualQueueCount)]);
 
-    if exist(reservePath, 'file')
-        delete(reservePath);
-    end
 catch ME
-    if exist(reservePath, 'file')
-        delete(reservePath);
-    end
     rethrow(ME);
 end

@@ -1,12 +1,19 @@
 function run_cpo11()
 % run_cpo.m
 % CPO-DE 最佳化、收斂曲線與最佳解逐車資料保存
+eventStartTime = datetime('now', 'TimeZone', 'Asia/Taipei');
 clc;
 
 % 1. 動態路徑設定
 currentFolder = fileparts(mfilename('fullpath'));
-parentFolder = fileparts(currentFolder);
-addpath(parentFolder);
+optimizationFolder = fileparts(currentFolder);
+projectRoot = fileparts(optimizationFolder);
+scenarioRoot = fullfile(projectRoot, 'Scenarios', 'LegacyFourWay');
+objectiveFolder = fullfile(scenarioRoot, 'Objective');
+simulationFolder = fullfile(projectRoot, 'Simulation');
+researchUtilitiesFolder = fullfile(projectRoot, 'Research', 'Utilities');
+addpath(currentFolder, optimizationFolder, scenarioRoot, objectiveFolder, ...
+    simulationFolder, researchUtilitiesFolder);
 
 % 2. 邊界與演算法設定
 LB = [10, 10, 10, 10];
@@ -37,6 +44,17 @@ Options.ProjectionFcn = @(X) round(X);
 
 ObjectiveFcn = @captureObjective;
 
+% Reserve output identities before the first Optimizer or Objective call.
+baseName = ['CPODE_', num2str(maxIter), paramTag, '_Convergence_Curve'];
+[taskEvidenceID, evidenceDir] = createStage2EvidenceDirectory(projectRoot, ...
+    'TASK', 'LEGACYRUN', 'CPODE', eventStartTime);
+runSettings = struct('Algorithm','CPODE','MaxIterations',maxIter, ...
+    'PopulationSize',popSize,'RandomSeed',randomSeed,'ParameterTag',paramTag);
+[~, runID, setRunStatus] = reserveCPODELegacyRunID( ...
+    projectRoot, taskEvidenceID, eventStartTime, runSettings);
+statusCleanup = onCleanup(@() setRunStatus('UNKNOWN_IF_ALLOCATED'));
+
+try
 disp('開始執行 CPO-DE 最佳化，請稍候...');
 totalTimer = tic;
 [optimizerBestPhases, optimizerBestCost, convergence, info] = ...
@@ -71,31 +89,13 @@ disp(['總停等時間改善比例: ', num2str(improvement, '%.2f'), ' %']);
 disp(['總模擬時長: ', num2str(totalElapsed, '%.2f'), ' 秒']);
 disp('========================================');
 
-% 3. 建立不覆蓋既有檔案的 Run 編號
-baseName = ['CPODE_', num2str(maxIter), paramTag, '_Convergence_Curve'];
-runNum = 1;
-reservePath = '';
-
-while true
-    runTag = sprintf('_Run%03d', runNum);
-    convergenceFile = [baseName, runTag, '.xlsx'];
-    detailsFile = [baseName, runTag, '_Details.mat'];
-    convergencePath = fullfile(currentFolder, convergenceFile);
-    detailsPath = fullfile(currentFolder, detailsFile);
-    reservePath = fullfile(currentFolder, [baseName, runTag, '.reserve']);
-
-    if ~exist(convergencePath, 'file') && ...
-       ~exist(detailsPath, 'file') && ~exist(reservePath, 'file')
-        reserveFile = javaObject('java.io.File', reservePath);
-        if reserveFile.createNewFile()
-            break;
-        end
-    end
-    runNum = runNum + 1;
-end
-
-runID = sprintf('Run%03d', runNum);
-fprintf('本次模擬編號：%s\n', runID);
+% 3. Output names use the RunID and TaskEvidenceID reserved before optimization.
+runTag = ['_', runID];
+convergenceFile = [baseName, runTag, '.xlsx'];
+detailsFile = [baseName, runTag, '_Details.mat'];
+convergencePath = fullfile(evidenceDir, convergenceFile);
+detailsPath = fullfile(evidenceDir, detailsFile);
+fprintf('本次模擬編號：%s | TaskEvidenceID=%s\n', runID, taskEvidenceID);
 
 % 4. 匯出收斂曲線
 convergence = convergence(:);
@@ -108,6 +108,9 @@ cpoTable = table(Iteration, convergence, ...
 runData = struct();
 runData.Algorithm = 'CPODE';
 runData.RunID = runID;
+runData.TaskEvidenceID = taskEvidenceID;
+runData.EventStartTime = eventStartTime;
+runData.EventTimeZone = 'Asia/Taipei';
 runData.MaxIterations = maxIter;
 runData.PopulationSize = popSize;
 runData.ParameterTag = paramTag;
@@ -123,21 +126,27 @@ runData.BestDetails = runRecord.bestDetails;
 runData.RecordDescription = ...
     'BestDetails captured from the actual objective evaluation during this optimization run; no post-optimization best-phase re-simulation was used.';
 
-try
-    save(detailsPath, 'runData', '-v7.3');
-    writetable(cpoTable, convergencePath);
-    disp(['逐車原始資料已保存至：', detailsPath]);
-    disp(['收斂曲線已保存至：', convergencePath]);
-    disp('提醒：請保留 MAT 檔；export_data.m 會從此檔讀取，不會重新模擬。');
+save(detailsPath, 'runData', '-v7.3');
+writetable(cpoTable, convergencePath);
+disp(['逐車原始資料已保存至：', detailsPath]);
+disp(['收斂曲線已保存至：', convergencePath]);
+disp('提醒：請保留 MAT 檔；export_data.m 會從此檔讀取，不會重新模擬。');
+setRunStatus('SAVED');
+
+
 catch ME
-    if exist(reservePath, 'file')
-        delete(reservePath);
+    if strcmp(ME.identifier, 'MATLAB:OperationTerminatedByUser')
+        finalRunStatus = 'ABORTED';
+    else
+        finalRunStatus = 'ERROR';
+    end
+    try
+        setRunStatus(finalRunStatus);
+    catch statusError
+        warning('run_cpo:RunStatusWriteFailed', ...
+            'Could not record RunID status: %s', statusError.message);
     end
     rethrow(ME);
-end
-
-if exist(reservePath, 'file')
-    delete(reservePath);
 end
 
     function cost = captureObjective(x)

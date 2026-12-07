@@ -1,9 +1,16 @@
 %新增區分不同參數設定之數據紀錄功能_10/22
 
 % 1. 動態路徑設定
+eventStartTime = datetime('now', 'TimeZone', 'Asia/Taipei');
 currentFolder = fileparts(mfilename('fullpath'));
-parentFolder = fileparts(currentFolder);
-addpath(parentFolder);
+optimizationFolder = fileparts(currentFolder);
+projectRoot = fileparts(optimizationFolder);
+scenarioRoot = fullfile(projectRoot, 'Scenarios', 'LegacyFourWay');
+objectiveFolder = fullfile(scenarioRoot, 'Objective');
+simulationFolder = fullfile(projectRoot, 'Simulation');
+researchUtilitiesFolder = fullfile(projectRoot, 'Research', 'Utilities');
+addpath(currentFolder, optimizationFolder, scenarioRoot, objectiveFolder, ...
+    simulationFolder, researchUtilitiesFolder);
 
 % 2. 邊界與代數設定
 numVars = 4;
@@ -35,6 +42,9 @@ options = optimoptions('simulannealbnd', ...
 'Display', 'off', ...
 'OutputFcn', @(opt, optimValues, flag) saOutput(opt, optimValues, flag, popSize, maxIter));
 
+[taskEvidenceID, evidenceDir] = createStage2EvidenceDirectory(projectRoot, ...
+    'TASK', 'LEGACYRUN', 'SA', eventStartTime);
+
 disp('開始執行 SA 最佳化，請稍候...');
 [bestPhases, bestCost] = simulannealbnd(@START_HERE2, initPhases, lb, ub, options);
 
@@ -59,17 +69,23 @@ if ~isempty(sa_history)
 historyTable = table(sa_history(:,1), sa_history(:,2), 'VariableNames', {'Iteration', 'BestCost'});
 
 baseName = ['SA_', num2str(maxIter), paramTag, '_Convergence_Curve'];
+
 fileName = [baseName, '.xlsx'];
-savePath = fullfile(currentFolder, fileName);
+savePath = fullfile(evidenceDir, fileName);
 
 verNum = 2;
 while exist(savePath, 'file')
     fileName = [baseName, '_v', num2str(verNum), '.xlsx'];
-    savePath = fullfile(currentFolder, fileName);
+    savePath = fullfile(evidenceDir, fileName);
     verNum = verNum + 1;
 end
 
+if exist(savePath, 'file')
+    error('OpenTrafficLab:RefuseOutputOverwrite', ...
+        'Refusing to overwrite existing evidence: %s', savePath);
+end
 writetable(historyTable, savePath);
+fprintf('TaskEvidenceID=%s\n', taskEvidenceID);
 disp(['收斂曲線已成功匯出至： ', savePath]);
 
 end

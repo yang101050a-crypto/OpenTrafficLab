@@ -1,6 +1,8 @@
 % OpenTrafficLab starter: fixed-time four-way junction (not optimization).
 projectRoot = fileparts(mfilename('fullpath'));
-addpath(projectRoot, fullfile(projectRoot,'Testing'));
+legacySceneFolder = fullfile(projectRoot, 'Scenarios', 'LegacyFourWay');
+simulationFolder = fullfile(projectRoot, 'Simulation');
+addpath(projectRoot, legacySceneFolder, simulationFolder);
 
 % Editable settings:
 inflow = [700 700 700 700]; % 車流量

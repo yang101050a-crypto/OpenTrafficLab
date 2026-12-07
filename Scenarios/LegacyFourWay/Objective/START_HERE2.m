@@ -9,9 +9,12 @@ function [totalWaitTime, details] = START_HERE2(testPhases)
 rngState = rng;
 rngCleanup = onCleanup(@() rng(rngState)); 
 % 1. 動態路徑
-currentFolder = fileparts(mfilename('fullpath'));
-otlRoot = fileparts(currentFolder);
-addpath(otlRoot, fullfile(otlRoot, 'Testing'));
+objectiveFolder = fileparts(mfilename('fullpath'));
+legacySceneFolder = fileparts(objectiveFolder);
+scenariosFolder = fileparts(legacySceneFolder);
+otlRoot = fileparts(scenariosFolder);
+simulationFolder = fullfile(otlRoot, 'Simulation');
+addpath(otlRoot, legacySceneFolder, objectiveFolder, simulationFolder);
 
 % 2. 模擬設定
 inflow = [800 800 500 500];

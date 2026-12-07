@@ -1,3 +1,9 @@
+manualFolder = fileparts(mfilename('fullpath'));
+projectRoot = fileparts(fileparts(manualFolder));
+fixtureFolder = fullfile(projectRoot, 'Scenarios', 'Fixtures');
+simulationFolder = fullfile(projectRoot, 'Simulation');
+addpath(fixtureFolder, simulationFolder);
+
 % Copyright 2020 - 2020 The MathWorks, Inc.
 
 s = createDrivingScenario();

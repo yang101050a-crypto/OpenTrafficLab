@@ -99,7 +99,7 @@ Push 會改變遠端狀態，必須在使用者明確授權後進行，並限定
 
 遵守 `AGENTS.md`「研究紀錄與實驗資料」及「工作區與 MATLAB」規範。依修改範圍選擇適當檢查：`Testing/run_smoke_tests.m` 的 Quick 檢查檔案、依賴及 MATLAB path，不跑交通模擬；Core 另執行固定場景回歸模擬。未實際執行不得宣稱通過，未經使用者同意不得執行高成本完整最佳化實驗。
 
-所有正式演算法穩定化測試均須保存成功、失敗、錯誤、中止及重測紀錄，保留獨立 Test ID、環境、Commit／差異、設定、種子、評估次數、耗時、完整輸出／錯誤／退出碼、狀態及分析。只有對話文字報告的歷史資料須標明是既有報告，不能稱為完整原始 Log。S-0-A 已建立 `Research` 研究管理文件及 `Testing/AlgorithmTests/README.md` 規範；S-0-B 已完成並經審查為 PASS_WITH_LIMITATIONS；S-0-C 已完成，驗收 PASS_WITH_LIMITATIONS；S-0-D 尚待授權與執行，S-0 尚未正式結案。這些文件不代表 MATLAB 測試程式或可執行測試框架已建立；本流程文件也不宣稱 S-0 全部完成。未來新 Stage2 原始證據存於 `Research/LocalEvidence/<研究項目>/<TestID>/`；非單次研究任務使用唯一 TaskEvidenceID。Evidence Index 可用多列引用同一 TestID 的不同證據，不得含個人、私人或認證資料；此規則不授權搬移既有歷史資料。
+所有正式演算法穩定化測試均須保存成功、失敗、錯誤、中止及重測紀錄，保留獨立 Test ID、環境、Commit／差異、設定、種子、評估次數、耗時、完整輸出／錯誤／退出碼、狀態及分析。只有對話文字報告的歷史資料須標明是既有報告，不能稱為完整原始 Log。S-0-A、S-0-B 已完成並經審查為 PASS_WITH_LIMITATIONS；S-0-C、S-0-D 已完成，S-0 已正式結案（PASS_WITH_LIMITATIONS）。這些文件不代表 MATLAB 演算法測試程式或可執行測試框架已建立。未來新 Stage2 原始證據存於 `Research/LocalEvidence/<Snn>/<TestID>/`；非單次研究任務使用唯一 TaskEvidenceID（S2-TASK-<Purpose>-YYYYMMDD-NNN）。Evidence Index 可用多列引用同一 TestID 的不同證據，不得含個人、私人或認證資料；此規則不授權搬移既有歷史資料。
 
 ### 新版 Notion 研究歷程更新
 

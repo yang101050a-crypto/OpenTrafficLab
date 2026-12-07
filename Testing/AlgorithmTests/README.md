@@ -18,7 +18,7 @@
 相同 Population 或 Iteration 不代表相同評估預算。初始化、每代評估量、重複評估、候選拒絕及停止條件可能不同。公平比較須先核准 MaxFE 或其他明確口徑，並分開呈現模擬等待時間及程式 Runtime。
 
 ## 本機原始證據
-未來新測試依 `Research/README.md` 將原始證據存於 `Research/LocalEvidence/<研究項目>/<TestID>/`，只在實際測試產生證據時建立目錄。每個測試使用唯一 Test ID；同一 Test ID 可在 `Research/Evidence_Index.csv` 有多列，每列對應一個唯一 EvidenceID。Task/Gate 類非單次測試另用唯一 TaskEvidenceID。只記受控相對路徑和必要 SHA-256，不將個人、私人或認證資料寫入索引。大型證據另行獨立備份；不搬移既有隔離測試資料。此規則不代表本目錄已有可執行測試程式。
+未來新測試依 Research/README.md 將原始證據存於 Research/LocalEvidence/<Snn>/<TestID>/，只在實際測試產生證據時建立目錄。每個測試使用唯一 Test ID；同一 Test ID 可在 Research/Evidence_Index.csv 有多列，每列對應一個唯一 EvidenceID。Task/Gate 類非單次測試另用唯一 TaskEvidenceID，存於 Research/LocalEvidence/<TaskEvidenceID>/。Research/Utilities/createStage2EvidenceDirectory.m 與 Research/Utilities/reserveCPODELegacyRunID.m 是輸出位置/識別輔助函式，不是測試程式。S-1-R-A-R1 已用獨立 MATLAB checkcode 與合成零模擬 Fixture 驗證 helper；正式演算法測試仍未建立或執行。只記受控相對路徑和必要 SHA-256，不將個人、私人或認證資料寫入索引。大型證據另行獨立備份；不搬移既有隔離測試資料。此規則不代表本目錄已有可執行測試程式。
 
 ## Test ID 與依賴
 依 Research/README.md 及 Research/Test_Record_Template.md 使用唯一 Test ID。PASS、FAIL、ERROR、ABORTED 均保存；重測新建 ID 並連結原紀錄。保留 stdout/stderr、結果、退出碼、工作樹差異、設定及快照索引；大型檔案記受控路徑與 SHA-256，不覆寫先前證據。

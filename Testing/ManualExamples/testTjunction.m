@@ -1,3 +1,9 @@
+manualFolder = fileparts(mfilename('fullpath'));
+projectRoot = fileparts(fileparts(manualFolder));
+scenarioFolder = fullfile(projectRoot, 'Scenarios', 'LegacyTJunction');
+simulationFolder = fullfile(projectRoot, 'Simulation');
+addpath(scenarioFolder, simulationFolder);
+
 % Copyright 2020 - 2020 The MathWorks, Inc.
 %%
 % Set-up: Create Scenario and Network

@@ -6,9 +6,10 @@ originalRng = rng;
 originalFigures = findall(groot,'Type','figure');
 outerCleanup = onCleanup(@() restore_environment(originalPath,originalRng));
 batchTimer = tic;
-repoRoot = fileparts(fileparts(fileparts(mfilename('fullpath'))));
-adapterFolder = fullfile(repoRoot,'Optimization','Section001V2');
-addpath(adapterFolder);
+runnerFolder = fileparts(mfilename('fullpath'));
+repoRoot = fileparts(fileparts(fileparts(runnerFolder)));
+scenarioFolder = fullfile(repoRoot, 'Scenarios', 'Section001', 'V2');
+addpath(scenarioFolder);
 
 sourceRoot = getenv('OTL_SECTION001_V2_SOURCE_ROOT');
 evidenceDir = getenv('OTL_P6N1_EVIDENCE_DIR');

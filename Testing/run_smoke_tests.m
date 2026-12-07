@@ -45,6 +45,9 @@ fprintf('OpenTrafficLab smoke tests | mode=%s\n', mode);
 testingFolder = fileparts(mfilename('fullpath'));
 projectRoot = fileparts(testingFolder);
 optimizationFolder = fullfile(projectRoot, 'Optimization');
+legacySceneFolder = fullfile(projectRoot, 'Scenarios', 'LegacyFourWay');
+objectiveFolder = fullfile(legacySceneFolder, 'Objective');
+simulationFolder = fullfile(projectRoot, 'Simulation');
 expectedSmokeTest = fullfile(testingFolder, 'run_smoke_tests.m');
 resolvedSmokeTest = which('run_smoke_tests');
 recordCheck('Smoke test location', ...
@@ -59,16 +62,16 @@ recordCheck('Project root', ...
 
 requiredRelativeFiles = {
     fullfile('Testing', 'run_smoke_tests.m')
-    fullfile('Optimization', 'START_HERE2.m')
-    fullfile('Testing', 'createFourWayJunctionScenario.m')
-    fullfile('Testing', 'createFourWayJunctionNetwork.m')
-    fullfile('Testing', 'createVehiclesForFourWayJunction.m')
-    'initializeOTLScenario.m'
-    fullfile('@Node', 'Node.m')
-    fullfile('@Node', 'roadDistanceToCenterAndLeft.m')
-    fullfile('@DrivingStrategy', 'DrivingStrategy.m')
-    fullfile('+trafficControl', 'TrafficLight.m')
-    fullfile('+trafficControl', 'TrafficController.m')
+    fullfile('Scenarios', 'LegacyFourWay', 'Objective', 'START_HERE2.m')
+    fullfile('Scenarios', 'LegacyFourWay', 'createFourWayJunctionScenario.m')
+    fullfile('Scenarios', 'LegacyFourWay', 'createFourWayJunctionNetwork.m')
+    fullfile('Scenarios', 'LegacyFourWay', 'createVehiclesForFourWayJunction.m')
+    fullfile('Simulation', 'initializeOTLScenario.m')
+    fullfile('Simulation', '@Node', 'Node.m')
+    fullfile('Simulation', '@Node', 'roadDistanceToCenterAndLeft.m')
+    fullfile('Simulation', '@DrivingStrategy', 'DrivingStrategy.m')
+    fullfile('Simulation', '+trafficControl', 'TrafficLight.m')
+    fullfile('Simulation', '+trafficControl', 'TrafficController.m')
     };
 for k = 1:numel(requiredRelativeFiles)
     requiredPath = fullfile(projectRoot, requiredRelativeFiles{k});
@@ -88,6 +91,15 @@ end
 if isfolder(optimizationFolder)
     addpath(optimizationFolder);
 end
+if isfolder(legacySceneFolder)
+    addpath(legacySceneFolder);
+end
+if isfolder(objectiveFolder)
+    addpath(objectiveFolder);
+end
+if isfolder(simulationFolder)
+    addpath(simulationFolder);
+end
 if isfolder(testingFolder)
     addpath(testingFolder);
 end
@@ -95,8 +107,11 @@ pathEntries = strsplit(path, pathsep);
 recordCheck('Temporary MATLAB path setup', ...
     any(strcmpi(pathEntries, projectRoot)) && ...
     any(strcmpi(pathEntries, optimizationFolder)) && ...
+    any(strcmpi(pathEntries, legacySceneFolder)) && ...
+    any(strcmpi(pathEntries, objectiveFolder)) && ...
+    any(strcmpi(pathEntries, simulationFolder)) && ...
     any(strcmpi(pathEntries, testingFolder)), ...
-    'project root, Optimization, and Testing added for this test run');
+    'project root, Optimization, LegacyFourWay, Objective, Simulation, and Testing added for this test run');
 
 products = ver;
 productNames = {products.Name};
@@ -132,15 +147,15 @@ dependencySymbols = {
     'trafficControl.TrafficController'
     };
 dependencyRelativePaths = {
-    fullfile('Optimization', 'START_HERE2.m')
-    fullfile('Testing', 'createFourWayJunctionScenario.m')
-    fullfile('Testing', 'createFourWayJunctionNetwork.m')
-    fullfile('Testing', 'createVehiclesForFourWayJunction.m')
-    'initializeOTLScenario.m'
-    fullfile('@Node', 'Node.m')
-    fullfile('@DrivingStrategy', 'DrivingStrategy.m')
-    fullfile('+trafficControl', 'TrafficLight.m')
-    fullfile('+trafficControl', 'TrafficController.m')
+    fullfile('Scenarios', 'LegacyFourWay', 'Objective', 'START_HERE2.m')
+    fullfile('Scenarios', 'LegacyFourWay', 'createFourWayJunctionScenario.m')
+    fullfile('Scenarios', 'LegacyFourWay', 'createFourWayJunctionNetwork.m')
+    fullfile('Scenarios', 'LegacyFourWay', 'createVehiclesForFourWayJunction.m')
+    fullfile('Simulation', 'initializeOTLScenario.m')
+    fullfile('Simulation', '@Node', 'Node.m')
+    fullfile('Simulation', '@DrivingStrategy', 'DrivingStrategy.m')
+    fullfile('Simulation', '+trafficControl', 'TrafficLight.m')
+    fullfile('Simulation', '+trafficControl', 'TrafficController.m')
     };
 for k = 1:numel(dependencySymbols)
     symbol = dependencySymbols{k};

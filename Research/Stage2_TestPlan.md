@@ -3,22 +3,22 @@
 ## 共通原則
 範圍為 GA、PSO、SA、GWO、CPO-DE；Branch3（development/stage2-algorithm-stabilization）是唯一正式 Stage2 開發分支，五種演算法共用 Stage2 工作區，不為各 S 項目複製專題。Main、Branch1、Branch2 保留為受保護研究基準。每項測試保留唯一 Test ID、Commit/Tree、設定、輸出、錯誤、退出碼及證據索引；單次狀態為 PASS、FAIL、ERROR、ABORTED。重測建立新 ID 並連結原 ID。S-2～S-5 優先使用低成本、可解析的數學目標函數，再進交通模擬。
 
-研究證據分開識別 Main 歷史回歸、Branch1 舊版路口初步整合、Branch2 Section001V2 初步整合。Branch2 是 Stage2 場景研究起點，但 Stage3 初步結果不是 Stage2 驗收。不同 Cost、需求及模擬時間不可直接比較。正式 Seed、MaxFE、Population、Iteration、容許誤差、重複次數及門檻尚待確認。未來原始證據使用 `Research/LocalEvidence/<研究項目>/<TestID>/`；每次重測使用新 TestID，單次紀錄與重複實驗統計分開。
+研究證據分開識別 Main 歷史回歸、Branch1 舊版路口初步整合、Branch2 Section001V2 初步整合。Branch2 是 Stage2 場景研究起點，但 Stage3 初步結果不是 Stage2 驗收。不同 Cost、需求及模擬時間不可直接比較。正式 Seed、MaxFE、Population、Iteration、容許誤差、重複次數及門檻尚待確認。新單次研究證據使用 Research/LocalEvidence/<Snn>/<TestID>/；每次重測使用新 TestID，單次紀錄與重複實驗統計分開。獨立備份位置及還原驗收仍待確認。
 
 ## S-0 研究紀錄與測試管理
-目的：建立 Test ID、證據、狀態及研究決策制度。適用五演算法及 COMMON。方法：建立研究目錄、紀錄範本、Evidence Index、共同測試規範及驗收清單。證據：文件、空白 CSV 表頭、制度驗收紀錄。建議驗收：可追溯版本/命令/環境/設定/結果/SHA-256；失敗、錯誤、中止及重測均留存。前置：G0/G1。待決：原始證據根目錄、備份及 Notion 同步範圍。狀態：S-0-A、S-0-B 已完成並經審查為 PASS_WITH_LIMITATIONS；S-0-C 已完成，驗收 PASS_WITH_LIMITATIONS；S-0-D 尚待授權，S-0 整體未結案。
+目的：建立 Test ID、證據、狀態及研究決策制度。適用五演算法及 COMMON。方法：建立研究目錄、紀錄範本、Evidence Index、共同測試規範及驗收清單。證據：文件、空白 CSV 表頭、制度驗收紀錄。建議驗收：可追溯版本/命令/環境/設定/結果/SHA-256；失敗、錯誤、中止及重測均留存。前置：G0/G1。待決：獨立備份位置/還原驗收及 Notion 同步範圍。狀態：S-0-A、S-0-B 已完成並經審查為 PASS_WITH_LIMITATIONS；S-0-C、S-0-D 均已完成；S-0 已正式結案（PASS_WITH_LIMITATIONS）。
 - S-0-A：管理制度、架構規劃及靜態依賴盤點；不搬程式、不執行 MATLAB。
 - S-0-B：更新研究指引、Git 規範及審查指出的 S-0-A 文件；已完成並經審查為 PASS_WITH_LIMITATIONS。
 - S-0-C：驗收欄位、狀態、ID、保存、SHA、重測規則；輸出逐項結果與缺口。
 - S-0-D：依授權處理版本提交/研究紀錄同步，記精確 Commit、差異及同步狀態。
 
 ## S-1 既有版本基準封存
-目的：封存來源、差異、依賴、固定回歸及既有證據。方法：記分支、Commit、Tree、工作樹、來源 SHA-256、環境與結果；分開 Main/Branch1/Branch2；文字報告不得冒充原始資料。證據：Manifest、雜湊、快照索引、環境/限制。驗收：來源明確、可讀、雜湊可核、證據未覆寫。前置：S-0-A～C；S-0-D 按授權完成。待決：封存範圍、MATLAB/Toolbox、證據位置。狀態：未開始。
+目的：封存來源、差異、依賴、固定回歸及既有證據。方法：記分支、Commit、Tree、工作樹、來源 SHA-256、環境與結果；分開 Main/Branch1/Branch2；文字報告不得冒充原始資料。證據：Manifest、雜湊、快照索引、環境/限制。驗收：來源明確、可讀、雜湊可核、證據未覆寫。狀態：已正式結案（PASS_WITH_LIMITATIONS）；歷史限制詳見 S-1 證據。
 
 ## S-1-R 專案目錄重整與相容性驗證
-位置：S-1 完成後、S-2 前。已確認方向：Section001 場景使用版本子目錄，現行新版為 Scenarios/Section001/V2；若另行核准並有實際研究需求，未來可引入 V1。V1/V2 表示場景模型版本，程式修訂仍由 Git Commit 管理；LegacyFourWay、LegacyTJunction 不視為 Section001/V1。Optimization/Common 是單一共用目錄，正式共同 API 留待 S-8。分析/統計/視覺化程式規劃歸獨立 Analysis 模組，實際路徑在 S-1-R 確認。
-S-1-R 須核准逐檔搬移表，保存來源 Commit/Tree/SHA，只改必要路徑，另行授權 Quick/Core 及入口驗證。仍待 S-1-R 決定：必要 wrapper 名單、Legacy 場景具體歸屬、createDrivingScenario 位置、MATLAB class/package 搬移可行性、Analysis 實際子目錄、新實驗輸出定位及外部模擬器相容性；正式實驗參數仍待確認。CPODE 的 12 個 convergence XLSX、10 個 Details MAT、10 個 Best Simulation XLSX 共 32 個歷史輸出，規劃搬至 ExperimentSnapshots/Historical/CPODE/；搬移前建立含原檔名、來源/目標路徑、大小、SHA-256、Git 來源 Commit、可確認研究來源及限制的 Manifest。搬移前後內容與 SHA 必須一致；不修改檔案內容、不補造研究設定、不將缺少原始 Log 的資料稱為完整可重現實驗。核對 export_data.m、plot_results.m 及其他讀取者；歷史結果移出 CPODE 後，檢查 runner 的 Run 編號防覆蓋是否仍辨識舊結果，並制定新輸出定位/識別方式，避免重複編號或覆寫。S-1-R 是否修改 runner 須另列依賴分析與明確授權。
-相容入口採最小必要原則：可安全更新呼叫者時優先更新引用；只有既有正式程式、回歸測試或明確外部契約確實依賴舊路徑時才保留薄 wrapper，禁止重複實作、遞迴與 shadowing。保留 Testing/run_smoke_tests.m 穩定入口。START_HERE2 等其他入口是否需要 wrapper，須由 S-1-R 依實際呼叫依賴提出方案。ExperimentSnapshots/Stage3_Section001 的 97 個追蹤檔維持原位及內容不變。驗收：算法核心、場景設定及 Cost 不變；歷史回歸一致；必要入口可用；無非預期 shadowing；32 個輸出 Manifest、內容及 SHA 完整；新輸出編號不衝突；歷史證據未改。前置：S-1 完成及另行授權。狀態：規劃中、未搬移。目錄重整不取代 S-8。
+位置：S-1 完成後、S-2 前。S-1-R-A 已依核准逐檔計畫完成目錄搬移、CPODE 歷史資料歸檔及必要靜態路徑修正。Section001V2 位於 Scenarios/Section001/V2；LegacyFourWay、LegacyTJunction 是獨立歷史場景，不代表 Section001/V1。通用演算法仍位於 Optimization；Optimization/Common 未建立，正式共用 API 留待 S-8。模擬 class/package 位於 Simulation，Analysis 工具位於 Analysis。
+S-1-R-A 保存 189 個基準檔案的逐檔計畫及前後 Manifest；64 個檔案搬移（含 32 個 CPODE MAT/XLSX），另有 29 個原位或搬移後路徑修正。32 個歷史輸出以公開 Manifest 記錄來源、Git blob、大小及 SHA-256；97 個 Stage3 快照原位保留。可確認的 repo 內 caller 已更新，未保留舊路徑 wrapper。GA/PSO/SA/GWO/CPO-DE 新輸出規劃寫入唯一 LocalEvidence TestID 目錄；CPO-DE Run ID 會掃描歸檔 Manifest、既有本機輸出及 reservation。
+狀態：S-1-R-A-R1 已完成 MATLAB Code Analyzer 與合成零模擬 Fixture；helper 格式、Manifest 完整性 fail-closed、識別碰撞、RunID 狀態及兩個獨立 MATLAB 行程配置唯一 RunID 均有實際結果。Code Analyzer 與 Fixture 的限制及原始輸出保存在 S1RAR1 TaskEvidence。未執行 Quick/Core、Decoder、Objective、Simulator、Optimizer、Solver 或正式 runner，亦未完成 class/package dispatch、工具箱或整體行為相容性驗收。S-1-R-B 尚未開始，須另行授權。S-1-R 不取代 S-8，也不代表 Cost 已完善。
 
 ## S-2 演算法核心正確性
 目的：檢查五演算法對已知數學目標的搜尋及 BestSolution/BestCost 一致性。方法：低維、確定性、可解析目標，固定函數預算，再分開測交通 Objective。證據：函數、候選、評估、回傳解/成本及獨立稽核。驗收：符合預先容差；隨機法按核准重複門檻，不宣稱全域最佳。前置：S-1/S-1-R。待決：函數組、容差、次數、MaxFE。未開始。
