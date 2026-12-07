@@ -116,6 +116,12 @@ for iter = 1:Max_iter
 
         % 計算適應度值 (呼叫 START_HERE2 計算總停等時間)
         fitness = fobj(Positions(i, :));
+        invalidReason = objectiveOutputIssue(fitness);
+        if ~isempty(invalidReason)
+            error('GWO_Core:InvalidObjectiveOutput', ...
+                'Objective output invalid at generation %d, agent %d of %d: %s. A finite real numeric scalar is required.', ...
+                iter, i, SearchAgents_no, invalidReason);
+        end
         evalEventID = evalEventID + 1;
 
         % 更新 Alpha, Beta, Delta 狼的位置與分數
@@ -192,4 +198,16 @@ for iter = 1:Max_iter
     fprintf('代數 (Iteration): %2d | 目前最佳總停等時間: %7.2f 秒\n', iter, Alpha_score);
 end
 
+end
+function issue = objectiveOutputIssue(raw)
+issue = '';
+if ~isnumeric(raw)
+    issue = sprintf('non-numeric class %s, size %s', class(raw), mat2str(size(raw)));
+elseif ~isreal(raw)
+    issue = sprintf('complex output of size %s', mat2str(size(raw)));
+elseif ~isscalar(raw)
+    issue = sprintf('expected scalar, got size %s', mat2str(size(raw)));
+elseif ~isfinite(raw)
+    issue = sprintf('non-finite scalar value %s', mat2str(raw));
+end
 end

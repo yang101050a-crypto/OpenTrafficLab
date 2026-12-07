@@ -115,7 +115,8 @@ if ~isempty(ProjectionFcn)
     Population = max(min(Population, UB), LB);
 end
 
-Objective_values = evaluatePopulation(ObjectiveFcn, Population, Vectorized);
+Objective_values = evaluatePopulation(ObjectiveFcn, Population, Vectorized, ...
+    sprintf('initial population evaluations 1-%d', m));
 checkObjectiveOutput(Objective_values, m);
 [fBest, min_idx] = min(Objective_values);
 xBest = Population(min_idx, :);
@@ -178,7 +179,8 @@ while FEs < Max_FEs
         U = max(min(U, UB), LB);
     end
 
-    Obj_new = evaluatePopulation(ObjectiveFcn, U, Vectorized);
+    Obj_new = evaluatePopulation(ObjectiveFcn, U, Vectorized, ...
+        sprintf('trial population evaluations %d-%d (after FE=%d)', FEs+1, FEs+m, FEs));
     checkObjectiveOutput(Obj_new, m);
     FEs = FEs + m;
 
@@ -216,15 +218,61 @@ else
 end
 end
 
-function vals = evaluatePopulation(ObjectiveFcn, X, Vectorized)
+function vals = evaluatePopulation(ObjectiveFcn, X, Vectorized, evaluationContext)
 if Vectorized
-    vals = ObjectiveFcn(X);
-    vals = vals(:)';
+    rawVals = ObjectiveFcn(X);
+    m = size(X, 1);
+    issue = objectiveOutputIssue(rawVals, true, m);
+    if ~isempty(issue)
+        error('CPO_DE_Optimizer:BadObjectiveOutput', ...
+            'ObjectiveFcn returned invalid vectorized costs at %s: %s. Expected finite real numeric costs in a 1-by-m or m-by-1 vector.', ...
+            evaluationContext, issue);
+    end
+    vals = rawVals(:)';
 else
     m = size(X, 1);
     vals = zeros(1, m);
     for i = 1:m
-        vals(i) = ObjectiveFcn(X(i, :));
+        rawVal = ObjectiveFcn(X(i, :));
+        issue = objectiveOutputIssue(rawVal, false, m);
+        if ~isempty(issue)
+            error('CPO_DE_Optimizer:BadObjectiveOutput', ...
+                'ObjectiveFcn returned invalid scalar cost at %s, candidate %d of %d: %s. Expected a finite real numeric scalar.', ...
+                evaluationContext, i, m, issue);
+        end
+        vals(i) = rawVal;
+    end
+end
+end
+
+function issue = objectiveOutputIssue(raw, vectorized, m)
+issue = '';
+if ~isnumeric(raw)
+    issue = sprintf('non-numeric class %s, size %s', class(raw), mat2str(size(raw)));
+    return;
+end
+if ~isreal(raw)
+    issue = sprintf('complex output of size %s', mat2str(size(raw)));
+    return;
+end
+if vectorized
+    if ~(isequal(size(raw), [1, m]) || isequal(size(raw), [m, 1]))
+        issue = sprintf('expected a 1-by-%d or %d-by-1 vector, got size %s', m, m, mat2str(size(raw)));
+        return;
+    end
+    if ~all(isfinite(raw), 'all')
+        badIndex = find(~isfinite(raw));
+        issue = sprintf('non-finite cost at returned vector index/indices %s', mat2str(badIndex(:)'));
+        return;
+    end
+else
+    if ~isscalar(raw)
+        issue = sprintf('expected scalar, got size %s', mat2str(size(raw)));
+        return;
+    end
+    if ~isfinite(raw)
+        issue = sprintf('non-finite scalar value %s', mat2str(raw));
+        return;
     end
 end
 end
