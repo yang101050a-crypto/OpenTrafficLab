@@ -48,9 +48,10 @@ if ~isempty(ProjectionFcn) && ~isa(ProjectionFcn, 'function_handle')
     error('CPO_DE_Optimizer:InvalidProjectionFcn', ...
         'Options.ProjectionFcn must be a function handle.');
 end
-if ~(isscalar(m) && m == floor(m) && m > 0)
+if ~(isnumeric(m) && isreal(m) && isscalar(m) && isfinite(m) && ...
+        m == floor(m) && m >= 3)
     error('CPO_DE_Optimizer:InvalidPopulationSize', ...
-        'Options.PopulationSize must be a positive integer.');
+        'Options.PopulationSize must be a finite real integer greater than or equal to 3.');
 end
 if ~isempty(MaxIters_in)
     if ~(isscalar(MaxIters_in) && MaxIters_in == floor(MaxIters_in) && MaxIters_in > 0)

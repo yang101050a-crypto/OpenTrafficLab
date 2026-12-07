@@ -77,6 +77,12 @@ end
 % --- GWO (灰狼最佳化演算法) 核心函數 (含整數秒對齊與獨立亂數流) ---
 % =========================================================================
 function [Alpha_score, Alpha_pos, Convergence_curve] = GWO_Core(SearchAgents_no, Max_iter, lb, ub, dim, fobj)
+if ~(isnumeric(SearchAgents_no) && isreal(SearchAgents_no) && ...
+        isscalar(SearchAgents_no) && isfinite(SearchAgents_no) && ...
+        SearchAgents_no == floor(SearchAgents_no) && SearchAgents_no >= 3)
+    error('GWO_Core:InvalidSearchAgentsNo', ...
+        'SearchAgents_no must be a finite real integer greater than or equal to 3.');
+end
 % 建立獨立亂數流，避免被 START_HERE2 內部的 rng 重置影響
 gwoStream = RandStream('mt19937ar', 'Seed', 303);
 
@@ -88,6 +94,12 @@ Beta_score = inf;
 
 Delta_pos = zeros(1, dim);
 Delta_score = inf;
+
+% Event IDs make tied leader ordering stable and prevent one evaluation from filling multiple slots.
+Alpha_event_id = inf;
+Beta_event_id = inf;
+Delta_event_id = inf;
+evalEventID = 0;
 
 % 隨機初始化灰狼群體的位置 (落於 lb 與 ub 之間並取整數)
 Positions = zeros(SearchAgents_no, dim);
@@ -104,24 +116,47 @@ for iter = 1:Max_iter
 
         % 計算適應度值 (呼叫 START_HERE2 計算總停等時間)
         fitness = fobj(Positions(i, :));
+        evalEventID = evalEventID + 1;
 
         % 更新 Alpha, Beta, Delta 狼的位置與分數
-        if fitness < Alpha_score
-            Delta_score = Beta_score;
-            Delta_pos = Beta_pos;
-            Beta_score = Alpha_score;
-            Beta_pos = Alpha_pos;
-            Alpha_score = fitness;
-            Alpha_pos = Positions(i, :);
-        elseif fitness > Alpha_score && fitness < Beta_score
-            Delta_score = Beta_score;
-            Delta_pos = Beta_pos;
-            Beta_score = fitness;
-            Beta_pos = Positions(i, :);
-        elseif fitness > Alpha_score && fitness > Beta_score && fitness < Delta_score
-            Delta_score = fitness;
-            Delta_pos = Positions(i, :);
+        % Maintain the stable cumulative top three among finite real scalar evaluations.
+        if isnumeric(fitness) && isreal(fitness) && isscalar(fitness) && isfinite(fitness)
+            if fitness < Alpha_score || (fitness == Alpha_score && evalEventID < Alpha_event_id)
+                Delta_score = Beta_score;
+                Delta_pos = Beta_pos;
+                Delta_event_id = Beta_event_id;
+                Beta_score = Alpha_score;
+                Beta_pos = Alpha_pos;
+                Beta_event_id = Alpha_event_id;
+                Alpha_score = fitness;
+                Alpha_pos = Positions(i, :);
+                Alpha_event_id = evalEventID;
+            elseif fitness < Beta_score || (fitness == Beta_score && evalEventID < Beta_event_id)
+                Delta_score = Beta_score;
+                Delta_pos = Beta_pos;
+                Delta_event_id = Beta_event_id;
+                Beta_score = fitness;
+                Beta_pos = Positions(i, :);
+                Beta_event_id = evalEventID;
+            elseif fitness < Delta_score || (fitness == Delta_score && evalEventID < Delta_event_id)
+                Delta_score = fitness;
+                Delta_pos = Positions(i, :);
+                Delta_event_id = evalEventID;
+            end
         end
+    end
+
+    % Refuse to use missing, non-finite, duplicated, or out-of-bounds leaders.
+    leaderEventIDs = [Alpha_event_id, Beta_event_id, Delta_event_id];
+    leadersReady = all(isfinite([Alpha_score, Beta_score, Delta_score])) && ...
+        all(isfinite(leaderEventIDs)) && numel(unique(leaderEventIDs)) == 3 && ...
+        all(isfinite([Alpha_pos, Beta_pos, Delta_pos])) && ...
+        all(Alpha_pos >= lb & Alpha_pos <= ub) && ...
+        all(Beta_pos >= lb & Beta_pos <= ub) && ...
+        all(Delta_pos >= lb & Delta_pos <= ub);
+    if ~leadersReady
+        error('GWO_Core:InsufficientValidLeaders', ...
+            'Three distinct finite evaluated leaders within bounds are required before position update.');
     end
 
     % 收斂因子 a 從 2 線性遞減到 0
