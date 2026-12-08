@@ -4,7 +4,7 @@ This archive records the Branch 2 fixed-cycle Section_001 work and the prior SA 
 
 ## Stage position
 
-Stage 1 is closed. Formal Stage 2 work S-0 through S-9 has not started. Stage 3 work here is limited preliminary exploration; formal integration is incomplete. Stage 4 experiments have not started. GWO integration is assigned to a teammate and remains pending evidence and review.
+Stage 1 is closed. Formal Stage 2 work S-0 through S-9 is not complete; Branch 3 retains its completed S-2 result and S-3-A static analysis, and that work is paused. Stage 3 work here is limited preliminary exploration; formal integration is incomplete. Stage 4 experiments have not started. GWO limited integration is recorded under P-6-N6-R3 as PASS_WITH_LIMITATIONS; this remains preliminary and does not close formal Stage 2 or Stage 3.
 
 Branch 1 remains an independent experiment branch for the original Section_001 and variable-cycle research. Branch 2 is a parallel experiment branch for the newer Section_001 and fixed-cycle common baseline. This archive does not replace Branch 1.
 
@@ -26,9 +26,9 @@ Branch 1 remains an independent experiment branch for the original Section_001 a
 | PSO | [24 10 10 16] | 744.80 | 12 | 7 | 5 |
 | GA | [20 10 20 10] | 800.80 | 11 | 9 | 2 |
 | SA | [24 10 12 14] | 746.80 | 10 | 10 | 0 |
-| GWO | Not yet validated | — | — | — | — |
+| GWO | [21 11 18 10] | 769.45 | 12 | 12 | 0 |
 
-The four probes total 45 Solver evaluations, 37 real simulator calls, and 8 infeasible candidates. This excludes the two N1 interface validation simulations. These are single, small integration probes with different solver and infeasibility behavior; they are not an algorithm ranking or formal performance comparison. GA's best plan was already in its initial population. SA stopped at its conservative OutputFcn threshold. PSO's Inf infeasibility returns affect its population mean.
+The five optimizer probes N2–N6 total 57 Solver/Objective evaluations, 49 real simulator calls, and 8 infeasible candidates; adding N1 interface validation gives 51 simulator calls across N1–N6. This aggregation is descriptive only, not a cross-algorithm comparison. The optimizer probes are single, small runs with different solver and infeasibility behavior; they are not an algorithm ranking or formal performance comparison. GA's best plan was already in its initial population. SA stopped at its conservative OutputFcn threshold. PSO's Inf infeasibility returns affect its population mean.
 
 ## Historical SA record
 
@@ -41,5 +41,11 @@ The repository is public. No external simulator source, map data, credentials, p
 ## Related records
 
 - Research direction and Branch 2 decision: Notion record ID 42da020471e381e2b052d5592fe02abb.
-- Four-algorithm integration milestone: Notion record ID 42da020471e38167a43edfca897342e4.
-- Private Notion URLs are intentionally omitted. Event identifiers are P-6-N0 through P-6-N5.
+- Five-algorithm limited-integration milestone: Notion record ID 42da020471e38167a43edfca897342e4.
+- Private Notion URLs are intentionally omitted. Event identifiers are P-6-N0 through P-6-N6.
+
+## P-6-N6 closeout
+
+All five algorithms have one accepted Branch 2 limited-integration result: CPO-DE, PSO, GA, SA and GWO. N1 separately validated the common interface and two specified plans. N2–N6 used small, different solver settings and stopping behavior; their costs must not be ranked or treated as formal performance results. N6 retained the teammate's feasible integer GWO search and Projection while adapting it to the N1 shared interface. Its earlier launcher, CSV, Fixture and environment failures remain indexed; only the final R3 batch entered search and completed.
+
+The public archive includes the OpenTrafficLab GWO adapted Runner, six safe N6 CSV copies and two N6 descriptions. Raw MAT/log/launcher evidence remains local. The user confirmed the teammate permits public submission of this adapted Runner; no teammate source code or Simulator source is included. See N6_GWO/README.md, N6_GWO/Manifest.md and Evidence_Index.md.

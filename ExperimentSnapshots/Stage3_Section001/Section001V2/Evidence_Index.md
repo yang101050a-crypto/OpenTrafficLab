@@ -49,3 +49,31 @@ All paths below are relative to this archive. SHA-256 values were computed from 
 - Branch 1 P-5D G0 package; it is a separate historical result and needs a separate Branch 1 archive authorization.
 
 Original source evidence remains unchanged in the local evidence folders. The copied CSVs are additive archive copies.
+
+## N6 GWO safe CSV evidence
+
+The following are additive copies; originals remain in their local evidence roots. Hashes are for the archive copies.
+
+| Archive path | Bytes | SHA-256 |
+|---|---:|---|
+| N6_GWO/candidate_records.csv | 2516 | 55F0A59FBBD7E7D4D4E124E5C12D679ADB7B684BCB821F257E25D4E4663F2417 |
+| N6_GWO/gwo_convergence.csv | 219 | D72FE6FBA4622FBF540FBE2AAA31F9AF4F3B6663B068716C842CBB310F65C156 |
+| N6_GWO/simulator_call_ledger.csv | 1987 | 4B9B85FE8E673BD55556500E3F3469DF896F47B63017AFD8C0F20904A0E40222 |
+| N6_GWO/summary_checks.csv | 513 | 3604E9944E2D30DD2CF754A36C1F549BD9E622C5025254D42D4D937D4FE57454 |
+| N6_GWO/source_hash_verification.csv | 3535 | 12A1FD1C6DC2BCDF0768E75C950A360D797CFFC7169C02A5F72923B964F338BC |
+| N6_GWO/fixture_results.csv | 844 | 9EDE8301417D689225F1A01093C37E99FE33AD39DC671FD14C85D4DF5A0C8063 |
+
+## N6 local-only evidence chain
+
+| Alias | Local source folder | Disposition |
+|---|---|---|
+| LOCAL_N6_PATH_FAIL | OpenTrafficLab_P6N6_GWO_PreflightFailure_20261208_01 | MATLAB launch path failure; keep complete source evidence locally. |
+| LOCAL_N6_HEADER_FAIL | OpenTrafficLab_P6N6_GWO_Evidence_20261208_01 | CSV header readback failure; keep log, MAT and failure analysis locally. |
+| LOCAL_N6_TYPE_FAIL | OpenTrafficLab_P6N6_GWO_Evidence_20261208_02 | CSV inferred delimiter/type failure; keep log, MAT and failure analysis locally. |
+| LOCAL_N6_R1_FIXTURE | OpenTrafficLab_P6N6_R1_CSVFixture_20261208_01 | Preserve every diagnostic/failed attempt and the final 12/12 zero-simulation Fixture; no Preferences/TEMP/TMP copied. |
+| LOCAL_N6_R2_ENV_FAIL | OpenTrafficLab_P6N6_R2_Evidence_20261208_01 | MATLAB child environment failure; retain all original local evidence. |
+| LOCAL_N6_R3 | OpenTrafficLab_P6N6_R3_EvidenceRoot_20261208_01 | Preserve launcher preflight error and final successful R3 evidence, including raw MAT/logs locally. |
+
+## N6 public boundary and excluded material
+
+The OpenTrafficLab GWO adapted Runner is included under user-confirmed permission from the teammate for public submission. No teammate source code, Simulator source, map, raw MAT, complete MATLAB log, environment dump, local path-bearing launcher metadata, preferences, certificates/private keys, TEMP/TMP/cache, or Notion private URLs are included. Selected local-only evidence hashes are recorded in N6_GWO/Manifest.md.

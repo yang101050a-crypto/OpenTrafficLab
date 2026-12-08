@@ -29,3 +29,14 @@
 Main remains at 1769bcd6e5ed93a4a1dd080f39374502f4df9ce0.
 Branch 1 remains at 92095057323f13418a5b8c78692ac45592ca280d.
 This preparation writes only to the Branch 2 worktree.
+
+## N6 GWO additive archive
+
+- Additive archive preparation date: 2026-12-08 (Asia/Taipei).
+- Branch 2 base remained 09f3ad8a5c2bf03cdeb2ae8602e56a3757e2d53a; no Git operation changed HEAD.
+- Added archive files: N6_GWO/README.md, N6_GWO/Manifest.md, and six explicitly indexed safe CSV copies.
+- Updated shared README and Evidence_Index with N1–N6 limited-integration status and local evidence aliases.
+- The OpenTrafficLab GWO adapted Runner is included in this authorized archive. On 2026-12-08 the user confirmed the teammate permits its public submission; no original teammate GWO source or Simulator source is included.
+- No MATLAB, Fixture, Simulator, Solver, Commit, Push, or Merge was run during archival preparation.
+- Current protection check before archive: Main 1769bcd6e5ed93a4a1dd080f39374502f4df9ce0; Branch 1 8a0ae9bafbfff8f50f83187eead2203329164d29; Branch 3 974a0f666434992ee07cdcf9de7d22a743bcfca0 (pre-existing Research/Stage2_TestPlan.md modification retained).
+- The requested Branch 2 Commit and normal Push are authorized for the explicit 12-file scope; their actual commit SHA and remote result are recorded by Git history and final verification.
