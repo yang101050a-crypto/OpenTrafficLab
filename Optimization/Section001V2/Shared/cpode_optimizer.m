@@ -1,5 +1,5 @@
 %初始族群設定、基準解載入、整數相位投影、族群更新及最佳解紀錄｜2026/10/24-20:09
-function [xBest, fBest, convergence, info] = section001_v2_shared_cpode_optimizer(ObjectiveFcn, LB, UB, Options)
+function [xBest, fBest, convergence, info] = cpode_optimizer(ObjectiveFcn, LB, UB, Options)
 %CPO_DE_OPTIMIZER General-purpose bounded CPO-DE optimizer.
 % Supports optional InitialPopulation and ProjectionFcn.
 % ProjectionFcn must accept an m-by-d matrix and return an m-by-d matrix.

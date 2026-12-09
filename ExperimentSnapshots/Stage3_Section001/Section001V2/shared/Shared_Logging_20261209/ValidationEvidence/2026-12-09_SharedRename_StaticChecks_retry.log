@@ -1,0 +1,45 @@
+SOURCE_SET_PASS count=10
+CHECKCODE RUN_OPTIMIZATION.m findings=0
+CHECKCODE config.m findings=0
+CHECKCODE cpode_optimizer.m findings=0
+CHECKCODE decode_candidate.m findings=0
+CHECKCODE decode_signal_plan.m findings=0
+CHECKCODE gwo_optimizer.m findings=0
+CHECKCODE make_objective.m findings=0
+CHECKCODE run_experiment.m findings=0
+CHECKCODE run_optimizer.m findings=7
+  run_optimizer.m:314 [INUSD] Input argument might be unused. Consider replacing the argument with ~ instead.
+  run_optimizer.m:436 [AGROW] Variable appears to change size on every loop iteration. Consider preallocating for speed.
+  run_optimizer.m:437 [AGROW] Variable appears to change size on every loop iteration. Consider preallocating for speed.
+  run_optimizer.m:476 [AGROW] Variable appears to change size on every loop iteration. Consider preallocating for speed.
+  run_optimizer.m:564 [DEFNU] Function might be unused.
+  run_optimizer.m:586 [AGROW] Variable appears to change size on every loop iteration. Consider preallocating for speed.
+  run_optimizer.m:587 [AGROW] Variable appears to change size on every loop iteration. Consider preallocating for speed.
+CHECKCODE save_results.m findings=0
+RESOLVED config=C:\Users\User\Documents\MATLAB\OpenTrafficLab_Stage3_Section001_V2\Optimization\Section001V2\Shared\config.m
+RESOLVED decode_candidate=C:\Users\User\Documents\MATLAB\OpenTrafficLab_Stage3_Section001_V2\Optimization\Section001V2\Shared\decode_candidate.m
+RESOLVED decode_signal_plan=C:\Users\User\Documents\MATLAB\OpenTrafficLab_Stage3_Section001_V2\Optimization\Section001V2\Shared\decode_signal_plan.m
+RESOLVED make_objective=C:\Users\User\Documents\MATLAB\OpenTrafficLab_Stage3_Section001_V2\Optimization\Section001V2\Shared\make_objective.m
+RESOLVED cpode_optimizer=C:\Users\User\Documents\MATLAB\OpenTrafficLab_Stage3_Section001_V2\Optimization\Section001V2\Shared\cpode_optimizer.m
+RESOLVED gwo_optimizer=C:\Users\User\Documents\MATLAB\OpenTrafficLab_Stage3_Section001_V2\Optimization\Section001V2\Shared\gwo_optimizer.m
+RESOLVED run_optimizer=C:\Users\User\Documents\MATLAB\OpenTrafficLab_Stage3_Section001_V2\Optimization\Section001V2\Shared\run_optimizer.m
+RESOLVED run_experiment=C:\Users\User\Documents\MATLAB\OpenTrafficLab_Stage3_Section001_V2\Optimization\Section001V2\Shared\run_experiment.m
+RESOLVED save_results=C:\Users\User\Documents\MATLAB\OpenTrafficLab_Stage3_Section001_V2\Optimization\Section001V2\Shared\save_results.m
+CONFIG_DECODER_OBJECTIVE_FACTORY_PASS trafficSeed=7 feasible=1 calls=0
+DEPENDENCIES count=11
+DEP C:\Users\User\Documents\MATLAB\OpenTrafficLab_Stage3_Section001_V2\Optimization\Section001V2\Shared\RUN_OPTIMIZATION.m
+DEP C:\Users\User\Documents\MATLAB\OpenTrafficLab_Stage3_Section001_V2\Optimization\Section001V2\Shared\config.m
+DEP C:\Users\User\Documents\MATLAB\OpenTrafficLab_Stage3_Section001_V2\Optimization\Section001V2\Shared\cpode_optimizer.m
+DEP C:\Users\User\Documents\MATLAB\OpenTrafficLab_Stage3_Section001_V2\Optimization\Section001V2\Shared\decode_candidate.m
+DEP C:\Users\User\Documents\MATLAB\OpenTrafficLab_Stage3_Section001_V2\Optimization\Section001V2\Shared\decode_signal_plan.m
+DEP C:\Users\User\Documents\MATLAB\OpenTrafficLab_Stage3_Section001_V2\Optimization\Section001V2\Shared\gwo_optimizer.m
+DEP C:\Users\User\Documents\MATLAB\OpenTrafficLab_Stage3_Section001_V2\Optimization\Section001V2\Shared\make_objective.m
+DEP C:\Users\User\Documents\MATLAB\OpenTrafficLab_Stage3_Section001_V2\Optimization\Section001V2\Shared\run_experiment.m
+DEP C:\Users\User\Documents\MATLAB\OpenTrafficLab_Stage3_Section001_V2\Optimization\Section001V2\Shared\run_optimizer.m
+DEP C:\Users\User\Documents\MATLAB\OpenTrafficLab_Stage3_Section001_V2\Optimization\Section001V2\Shared\save_results.m
+DEP C:\Users\User\Documents\MATLAB\TwoStageIntersectionSimulation_6e42dee\04_�����P�p��\getSignalOptimizationConfig.m
+PRODUCTS count=3
+PRODUCT MATLAB
+PRODUCT Optimization Toolbox
+PRODUCT Global Optimization Toolbox
+NO_PERSONAL_RESEARCH_DEPENDENCY_PASS

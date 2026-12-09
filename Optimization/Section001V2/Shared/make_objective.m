@@ -1,6 +1,6 @@
 function [objectiveFcn,getRecords,getCallCount] = ...
-    make_section001_v2_common_objective(cfg)
-%MAKE_SECTION001_V2_COMMON_OBJECTIVE Shared validated adapter over evaluateSignalPlan.
+    make_objective(cfg)
+%MAKE_OBJECTIVE Shared validated adapter over evaluateSignalPlan.
 % This common runtime does not perform personal Git, SHA-256, or evidence logging.
 % The teammate evaluateSignalPlan remains the underlying Cost implementation.
 
@@ -29,7 +29,7 @@ getCallCount = @read_call_count;
         record.SimulationSeconds = cfg.SimulationSeconds;
         started = tic;
 
-        decoded = decode_section001_v2_common_candidate(rawX,cfg);
+        decoded = decode_candidate(rawX,cfg);
         record.EffectiveX = decoded.effectiveX;
         record.Feasible = decoded.feasible;
         record.ViolationReasons = decoded.violationReasons;

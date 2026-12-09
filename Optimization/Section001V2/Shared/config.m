@@ -1,5 +1,5 @@
-function cfg = section001_v2_common_config(simulatorRoot,overrides)
-%SECTION001_V2_COMMON_CONFIG Adapt the teammate's shared signal config.
+function cfg = config(simulatorRoot,overrides)
+%CONFIG Adapt the teammate's shared signal config.
 % getSignalOptimizationConfig is the source of truth for scene settings.
 % Only optimizer seeds and the Simulator-call budget are caller-overridable.
 

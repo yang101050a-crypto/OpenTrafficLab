@@ -1,0 +1,74 @@
+
+=== OpenTraffic: GWO | Simulator budget: 3 ===
+
+=== Wu + Project_v2 integration summary ===
+Spawned: 43 | Completed cars: 19 | Completed motorcycles: 9
+Two-stage left turns completed: 2 | Total box wait: 107.05 s
+Accumulated stopped time: 769.60 s
+Still active at stop time: 15
+
+=== Wu + Project_v2 integration summary ===
+Spawned: 43 | Completed cars: 16 | Completed motorcycles: 8
+Two-stage left turns completed: 2 | Total box wait: 107.10 s
+Accumulated stopped time: 951.15 s
+Still active at stop time: 19
+
+=== Wu + Project_v2 integration summary ===
+Spawned: 43 | Completed cars: 16 | Completed motorcycles: 8
+Two-stage left turns completed: 2 | Total box wait: 107.10 s
+Accumulated stopped time: 894.15 s
+Still active at stop time: 19
+
+=== Shared optimization result ===
+                    Algorithm: 'GWO'
+                       Status: "BUDGET_EXHAUSTED"
+                      Message: "The configured real Simulator call budget stopped the search."
+                  SceneConfig: [1��1 struct]
+              BestRawSolution: [22 10 18]
+                 BestSolution: [22 10 18 10]
+             BestPhaseSeconds: [22 10 18 10]
+                     BestCost: 769.6000
+              BestRecordIndex: 1
+            SolverRawSolution: []
+                   SolverCost: NaN
+                     ExitFlag: NaN
+                 SolverOutput: [1��1 struct]
+     SolverConvergenceHistory: []
+     SolverConvergenceRecords: []
+           ConvergenceHistory: [4��1 struct]
+          FunctionEvaluations: 4
+    BudgetRejectedEvaluations: 1
+     ValidatedCostEvaluations: 3
+           RealSimulatorCalls: 3
+               RuntimeSeconds: 70.7844
+            TrafficStatistics: [1��1 struct]
+            EvaluationRecords: [4��1 struct]
+            MaxSimulatorCalls: 3
+                OptimizerSeed: 303
+                 ProposalSeed: 101
+               SolverReturned: 0
+              ErrorIdentifier: "P6N1:SimulatorCallBudget"
+                 ErrorMessage: "No more than 3 real Simulator calls are allowed."
+                   ErrorStack: [7��1 struct]
+                 ExperimentID: '20261209_232502_826_GWO_69273AC2474A'
+                    StartedAt: 09-Dec-2026 23:25:02
+                  InitialCost: NaN
+        InitialCostEvaluation: NaN
+           ImprovementPercent: NaN
+          IterationsCompleted: 0
+             IterationHistory: [0��0 struct]
+        OptimizerRngPreserved: 1
+
+Experiment ID: 20261209_232502_826_GWO_69273AC2474A
+Status: BUDGET_EXHAUSTED | Completed iterations: 0
+Objective evaluations: 4 | Validated evaluations: 3
+Simulator calls: 3 / 3 | Runtime: 70.784 s
+Initial baseline Cost: �L��ơ]������������l��Ǥ�ס^
+Best phase seconds: [22 10 18 10]
+Best cost: 769.6000 s
+Results folder: C:\Users\User\Documents\MATLAB\OpenTrafficLab_Stage3_Section001_V2\Optimization\Section001V2\Results
+Comparison workbook: C:\Users\User\Documents\MATLAB\OpenTrafficLab_Stage3_Section001_V2\Optimization\Section001V2\Results\���غt��k����`��.xlsx
+Algorithm workbook: C:\Users\User\Documents\MATLAB\OpenTrafficLab_Stage3_Section001_V2\Optimization\Section001V2\Results\GWO_�������.xlsx
+Raw MAT file: C:\Users\User\Documents\MATLAB\OpenTrafficLab_Stage3_Section001_V2\Optimization\Section001V2\Results\��l������\GWO_RawData.mat | variable: Exp_20261209_232502_826_GWO_69273AC2474A
+Configured budget reached; this is expected for a small test.
+RUN_ENTRY_APPEND_POSTCHECK_PASS id=20261209_232502_826_GWO_69273AC2474A calls=3 status=BUDGET_EXHAUSTED xlsx=6 mat=5 figure=1

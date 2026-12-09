@@ -1,5 +1,5 @@
-function decoded = section001_v2_shared_decode_candidate(rawX,cfg)
-%DECODE_SECTION001_V2_CANDIDATE Decode independent coordinates to phase greens.
+function decoded = decode_signal_plan(rawX,cfg)
+%DECODE_SIGNAL_PLAN Decode independent coordinates to phase greens.
 % The phase count, decision dimension, bounds, and fixed green total come
 % from cfg. This initial adapter supports fixed-cycle plans with one derived
 % final phase; it does not implement variable-cycle optimization.

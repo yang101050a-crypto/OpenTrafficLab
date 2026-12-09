@@ -1,5 +1,5 @@
-function result = run_section001_v2_optimizer(cfg,algorithm,solverOverrides,runOverrides)
-%RUN_SECTION001_V2_OPTIMIZER Run one existing Branch 2 optimizer through the shared Objective.
+function result = run_optimizer(cfg,algorithm,solverOverrides,runOverrides)
+%RUN_OPTIMIZER Run one existing Branch 2 optimizer through the shared Objective.
 % solverOverrides is a struct of native options (or a native optimoptions
 % object for PSO/GA/SA). runOverrides contains the shared Simulator budget
 % and independent optimizer/proposal seeds. No files are created or saved.
@@ -52,7 +52,7 @@ if strcmp(algorithm,'CPO-DE')
 end
 
 [objectiveFcn,getEvaluationRecords,getSimulatorCallCount] = ...
-    make_section001_v2_common_objective(cfg);
+    make_objective(cfg);
 objectiveEvaluationCount = 0;
 solverReturned = false;
 solverBestRawX = [];
@@ -73,7 +73,7 @@ try
     switch algorithm
         case 'CPO-DE'
             [solverBestRawX,solverBestCost,solverConvergence,solverOutput] = ...
-                section001_v2_shared_cpode_optimizer(@objective_wrapper,lb,ub,solverOptions);
+                cpode_optimizer(@objective_wrapper,lb,ub,solverOptions);
             if isfield(solverOutput,'exitFlag')
                 solverExitFlag = solverOutput.exitFlag;
             end
@@ -95,7 +95,7 @@ try
                 solverOptions,feasiblePlans,gwoStream,cfg);
             [solverBestRawX,solverBestCost,solverConvergence, ...
                 solverConvergenceRecords,solverOutput] = ...
-                section001_v2_common_gwo_search( ...
+                gwo_optimizer( ...
                     solverOptions.PopulationSize, ...
                     solverOptions.MaxIterations,initialPopulation, ...
                     gwoStream,feasiblePlans,cfg,@objective_wrapper, ...
@@ -195,7 +195,7 @@ result.ErrorStack = solverErrorStack;
 
     function newX = integer_exchange_neighbor(optimValues,~)
         currentX = double(round(optimValues.x(:)'));
-        decoded = decode_section001_v2_common_candidate(currentX,cfg);
+        decoded = decode_candidate(currentX,cfg);
         if ~decoded.feasible
             error('OTL:InvalidSAState', ...
                 'SA current point failed the shared Decoder.');
@@ -232,7 +232,7 @@ result.ErrorStack = solverErrorStack;
         newPlan(donor) = newPlan(donor)-transfer;
         newPlan(receiver) = newPlan(receiver)+transfer;
         newX = newPlan(1:cfg.DecisionDimension);
-        nextDecoded = decode_section001_v2_common_candidate(newX,cfg);
+        nextDecoded = decode_candidate(newX,cfg);
         if ~nextDecoded.feasible || ...
                 ~isequal(nextDecoded.effectiveX,newPlan)
             error('OTL:InvalidSAProposal', ...
@@ -470,7 +470,7 @@ if cfg.DecisionDimension == 3 && cfg.PhaseCount == 4
     probes = [15 15 15;14 16 15;20 10 20;10 20 10];
     candidates = zeros(0,cfg.DecisionDimension);
     for k = 1:size(probes,1)
-        decoded = decode_section001_v2_common_candidate(probes(k,:),cfg);
+        decoded = decode_candidate(probes(k,:),cfg);
         if decoded.feasible && ...
                 ~any(all(candidates == probes(k,:),2))
             candidates(end+1,:) = probes(k,:);
@@ -478,7 +478,7 @@ if cfg.DecisionDimension == 3 && cfg.PhaseCount == 4
     end
 end
 if isempty(candidates)
-    decoded = decode_section001_v2_common_candidate(baseline,cfg);
+    decoded = decode_candidate(baseline,cfg);
     if ~decoded.feasible
         error('OTL:InvalidInitialSignalPlan', ...
             'Initial signal plan failed the shared Decoder.');
@@ -509,7 +509,7 @@ if ~isnumeric(candidates) || size(candidates,2) ~= cfg.DecisionDimension || ...
         'Initial candidates must be a finite matrix with DecisionDimension columns.');
 end
 for k = 1:size(candidates,1)
-    decoded = decode_section001_v2_common_candidate(candidates(k,:),cfg);
+    decoded = decode_candidate(candidates(k,:),cfg);
     if ~decoded.feasible
         error('OTL:InfeasibleInitialCandidate', ...
             'Initial candidate %d failed the shared Decoder: %s', ...
@@ -526,7 +526,7 @@ if ~isempty(options.InitialPopulation)
             'GWO InitialPopulation must match PopulationSize and DecisionDimension.');
     end
     for k = 1:size(plans,1)
-        decoded = decode_section001_v2_common_candidate(plans(k,:),cfg);
+        decoded = decode_candidate(plans(k,:),cfg);
         if ~decoded.feasible
             error('OTL:InfeasibleInitialCandidate', ...
                 'GWO initial candidate %d failed the shared Decoder.',k);
@@ -567,7 +567,7 @@ rawPlan = [rawX,cfg.TotalGreenSeconds-sum(rawX)];
 dist2 = sum((plans-rawPlan).^2,2);
 [~,idx] = min(dist2);
 projected = plans(idx,1:cfg.DecisionDimension);
-decoded = decode_section001_v2_common_candidate(projected,cfg);
+decoded = decode_candidate(projected,cfg);
 if ~decoded.feasible || ~isequal(decoded.effectiveX,plans(idx,:))
     error('OTL:InvalidGWOProjection', ...
         'GWO feasible projection failed the shared Decoder.');
@@ -649,12 +649,12 @@ end
 
 
 function ensure_cpode_path(runDir)
-expectedFile = fullfile(runDir,'section001_v2_shared_cpode_optimizer.m');
+expectedFile = fullfile(runDir,'cpode_optimizer.m');
 if ~isfile(expectedFile)
     error('OTL:MissingCPODE','Shared CPO-DE implementation was not found.');
 end
 addpath(runDir,'-begin');
-resolved = which('section001_v2_shared_cpode_optimizer');
+resolved = which('cpode_optimizer');
 if isempty(resolved) || ~same_path(resolved,expectedFile)
     error('OTL:CPODEPathMismatch', ...
         'CPO-DE resolved to an unexpected Shared source file.');

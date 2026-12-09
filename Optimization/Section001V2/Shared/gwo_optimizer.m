@@ -1,7 +1,7 @@
 function [alphaPosition,alphaScore,history,convergenceRecords,output] = ...
-    section001_v2_common_gwo_search(populationSize,maxIterations, ...
+    gwo_optimizer(populationSize,maxIterations, ...
         initialPopulation,gwoStream,feasiblePlans,cfg,objectiveFcn,displayProgress)
-%SECTION001_V2_COMMON_GWO_SEARCH Shared form of the existing Branch 2 GWO.
+%GWO_OPTIMIZER Shared form of the existing Branch 2 GWO.
 % The alpha/beta/delta update and feasible projection are retained from the
 % N6 limited-integration search. This function contains no evidence writing.
 
@@ -119,7 +119,7 @@ rawPlan = [rawX,cfg.TotalGreenSeconds-sum(rawX)];
 distanceSquared = sum((feasiblePlans-rawPlan).^2,2);
 [~,idx] = min(distanceSquared);
 projected = feasiblePlans(idx,1:cfg.DecisionDimension);
-decoded = decode_section001_v2_common_candidate(projected,cfg);
+decoded = decode_candidate(projected,cfg);
 if ~decoded.feasible || ...
         ~isequal(decoded.effectiveX,feasiblePlans(idx,:))
     error('OTL:InvalidGWOProjection', ...

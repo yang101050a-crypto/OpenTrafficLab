@@ -1,5 +1,5 @@
-function decoded = decode_section001_v2_common_candidate(rawX,cfg)
-%DECODE_SECTION001_V2_COMMON_CANDIDATE Shared wrapper around the archived Decoder.
+function decoded = decode_candidate(rawX,cfg)
+%DECODE_CANDIDATE Shared wrapper around the archived Decoder.
 % It checks the explicit config fields needed by the common optimizer, then
 % delegates candidate validation/integerization to the unchanged full Decoder.
 
@@ -28,7 +28,7 @@ if cfg.DecisionDimension ~= cfg.PhaseCount - 1 || ...
         'Decision bounds, phase bounds, dimension, or derived-phase index disagree.');
 end
 
-decoded = section001_v2_shared_decode_candidate(rawX,cfg);
+decoded = decode_signal_plan(rawX,cfg);
 decoded.DecisionLowerBoundSeconds = cfg.DecisionLowerBoundSeconds;
 decoded.DecisionUpperBoundSeconds = cfg.DecisionUpperBoundSeconds;
 decoded.DerivedPhaseIndex = cfg.DerivedPhaseIndex;
