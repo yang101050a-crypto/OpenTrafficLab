@@ -154,7 +154,8 @@ assert(projectionProbeDecoded.feasible, ...
     'Nearest-feasible projection failed the shared Decoder.');
 
 settings = struct();
-settings.Solver = 'P6-N6 isolated GWO integration runner';
+settings.Solver = 'Shared GWO with personal N6 evidence management';
+settings.RuntimeGWOFunction = 'section001_v2_common_gwo_search';
 settings.SourceGWOCommit = ...
     'e5a546c367ca72c7f69b3deb4704452f48a95c0f';
 settings.SourceGWOFile = 'Optimization/GWO/run_gwo.m';
@@ -581,88 +582,29 @@ end
 function [alphaPosition,alphaScore,history,convergenceRecords,output] = ...
     gwoSearch(populationSize,maxIterations,initialPopulation,gwoStream, ...
     feasiblePlans,cfg,objectiveFcn)
-nvars = cfg.DecisionDimension;
-positions = initialPopulation;
-rawPositions = initialPopulation;
-history = zeros(maxIterations,2);
-convergenceRecords = repmat(emptyConvergenceRecord(),maxIterations,1);
-alphaPosition = [];
-alphaScore = NaN;
-bestObservedCost = Inf;
-functionEvaluations = 0;
-
-for iteration = 1:maxIterations
-    fitness = zeros(populationSize,1);
-    for wolfIndex = 1:populationSize
-        preProjection = rawPositions(wolfIndex,:);
-        positions(wolfIndex,:) = projectToFeasible( ...
-            preProjection,feasiblePlans,cfg);
-        fitness(wolfIndex) = objectiveFcn( ...
-            positions(wolfIndex,:),iteration,wolfIndex, ...
-            preProjection,positions(wolfIndex,:));
-        functionEvaluations = functionEvaluations+1;
-        if fitness(wolfIndex) < bestObservedCost
-            bestObservedCost = fitness(wolfIndex);
-        end
-    end
-
-    [sortedFitness,order] = sort(fitness,'ascend');
-    alphaScore = sortedFitness(1);
-    alphaPosition = positions(order(1),:);
-    history(iteration,:) = [iteration,alphaScore];
-    convergenceRecords(iteration) = struct( ...
-        'Iteration',iteration,'AlphaRawX',alphaPosition, ...
-        'AlphaCost',alphaScore,'BestObservedCost',bestObservedCost, ...
-        'FunctionEvaluations',functionEvaluations);
-
-    % e5a546c GWO: linear a, standard A/C/D and X1/X2/X3 mean update.
-    a = 2-iteration*(2/maxIterations);
-    nextRawPositions = zeros(size(positions));
-    nextPositions = zeros(size(positions));
-    alpha = positions(order(1),:);
-    beta = positions(order(min(2,populationSize)),:);
-    delta = positions(order(min(3,populationSize)),:);
-    for wolfIndex = 1:populationSize
-        updated = positions(wolfIndex,:);
-        for coordinate = 1:nvars
-            r1 = rand(gwoStream); r2 = rand(gwoStream);
-            A1 = 2*a*r1-a; C1 = 2*r2;
-            DAlpha = abs(C1*alpha(coordinate)- ...
-                positions(wolfIndex,coordinate));
-            X1 = alpha(coordinate)-A1*DAlpha;
-
-            r1 = rand(gwoStream); r2 = rand(gwoStream);
-            A2 = 2*a*r1-a; C2 = 2*r2;
-            DBeta = abs(C2*beta(coordinate)- ...
-                positions(wolfIndex,coordinate));
-            X2 = beta(coordinate)-A2*DBeta;
-
-            r1 = rand(gwoStream); r2 = rand(gwoStream);
-            A3 = 2*a*r1-a; C3 = 2*r2;
-            DDelta = abs(C3*delta(coordinate)- ...
-                positions(wolfIndex,coordinate));
-            X3 = delta(coordinate)-A3*DDelta;
-
-            updated(coordinate) = round((X1+X2+X3)/3);
-        end
-        nextRawPositions(wolfIndex,:) = updated;
-        nextPositions(wolfIndex,:) = projectToFeasible( ...
-            updated,feasiblePlans,cfg);
-    end
-    positions = nextPositions;
-    rawPositions = nextRawPositions;
-
-    fprintf('GWO iteration %d/%d: generation Alpha %.2f s; best observed %.2f s\n', ...
-        iteration,maxIterations,alphaScore,bestObservedCost);
+sharedDir = fullfile(fileparts(mfilename('fullpath')),'Shared');
+sharedFile = fullfile(sharedDir,'section001_v2_common_gwo_search.m');
+if ~isfile(sharedFile)
+    error('P6N6:MissingSharedGWO', ...
+        'Shared GWO implementation was not found: %s',sharedFile);
 end
-
-output = struct('IterationsCompleted',maxIterations, ...
-    'FunctionEvaluations',functionEvaluations, ...
-    'PopulationSize',populationSize,'MaxIterations',maxIterations, ...
-    'Message',"Reached configured iteration limit.", ...
-    'TerminationReason',"Configured iteration limit reached.");
+originalPath = path;
+pathCleanup = onCleanup(@() path(originalPath));
+addpath(sharedDir,'-begin');
+resolvedGWO = which('section001_v2_common_gwo_search');
+if isempty(resolvedGWO) || ~samePath(resolvedGWO,sharedFile)
+    error('P6N6:SharedGWOPathMismatch', ...
+        'MATLAB resolved Shared GWO to an unexpected file.');
 end
-
+[alphaPosition,alphaScore,history,convergenceRecords,output] = ...
+    section001_v2_common_gwo_search(populationSize,maxIterations, ...
+        initialPopulation,gwoStream,feasiblePlans,cfg,objectiveFcn,true);
+clear pathCleanup;
+if ~isequal(path,originalPath)
+    error('P6N6:SharedGWOPathNotRestored', ...
+        'Shared GWO adapter did not restore the MATLAB path.');
+end
+end
 function record = emptyCandidateRecord()
 record = struct('Evaluation',0,'Iteration',0,'WolfIndex',0, ...
     'PreProjectionRawX',[],'ProjectedPosition',[],'RawX',[], ...

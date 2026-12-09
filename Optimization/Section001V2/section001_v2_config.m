@@ -1,67 +1,47 @@
-function cfg = section001_v2_config(simulatorRoot)
-%SECTION001_V2_CONFIG Shared fixed-cycle Section_001 scene settings.
-% This is a preliminary Stage 3 interface, not a validated research baseline.
+function cfg = section001_v2_config(simulatorRoot,overrides)
+%SECTION001_V2_CONFIG Personal Branch 2 adapter for the Shared scene Config.
+% Scene values come from the teammate Config through Shared. Personal source
+% pin metadata stays here for the N1-N6 research/evidence runners.
 
-if nargin ~= 1 || isempty(simulatorRoot)
-    error('P6N1:MissingSimulatorRoot', ...
-        'Pass the external, pinned simulator source directory.');
+if nargin < 2 || isempty(overrides)
+    overrides = struct();
+end
+if nargin > 2
+    error('P6N1:TooManyConfigInputs', ...
+        'Expected simulatorRoot and optional optimizer overrides.');
 end
 
-simulatorRoot = char(string(simulatorRoot));
-if ~isfolder(simulatorRoot)
-    error('P6N1:SimulatorRootNotFound', ...
-        'Simulator source directory does not exist: %s', simulatorRoot);
+sharedDir = fullfile(fileparts(mfilename('fullpath')),'Shared');
+sharedConfigFile = fullfile(sharedDir,'section001_v2_common_config.m');
+if ~isfile(sharedConfigFile)
+    error('P6N1:MissingSharedConfig', ...
+        'Shared Config was not found: %s',sharedConfigFile);
 end
 
-cfg.SceneID = 'Section_001';
-cfg.PhaseOrder = {'EW_through','EW_protected_left', ...
-    'NS_through','NS_protected_left'};
-cfg.PhaseCount = numel(cfg.PhaseOrder);
-cfg.DecisionDimension = cfg.PhaseCount - 1;
-cfg.CycleMode = 'Fixed';
-cfg.PhaseLowerBoundSeconds = 10 * ones(1,cfg.PhaseCount);
-cfg.PhaseUpperBoundSeconds = 30 * ones(1,cfg.PhaseCount);
-cfg.TotalGreenSeconds = 60;
-cfg.YellowSecondsPerPhase = 3.0;
-cfg.AllRedSecondsPerPhase = 1.5;
-cfg.CycleSeconds = cfg.TotalGreenSeconds + cfg.PhaseCount * ...
-    (cfg.YellowSecondsPerPhase + cfg.AllRedSecondsPerPhase);
-cfg.InitialSignalPlan = [15 15 15 15];
-cfg.SimulationSeconds = 120;
-cfg.Inflow = [300 300 300 300];
-cfg.TurnWeights = [20 60 20];
-cfg.MotorcycleShare = 0.35;
-cfg.CarFollowingModel = 'Gipps';
-cfg.TrafficSeed = 7;
-cfg.CostField = 'totalWaitSeconds';
-cfg.EnableVisualization = false;
-cfg.PlaybackSpeed = 0;
-cfg.ShowPaths = false;
-cfg.IntegerizationRule = ...
-    'round each independent coordinate to nearest integer, then derive final phase; never clip';
-cfg.ConstraintTolerance = 1e-9;
-cfg.MaxSimulatorCalls = 2;
+originalPath = path;
+pathCleanup = onCleanup(@() path(originalPath));
+addpath(sharedDir,'-begin');
+resolvedConfig = which('section001_v2_common_config');
+if isempty(resolvedConfig) || ~same_path(resolvedConfig,sharedConfigFile)
+    error('P6N1:SharedConfigPathMismatch', ...
+        'MATLAB resolved Shared Config to an unexpected file.');
+end
 
+cfg = section001_v2_common_config(simulatorRoot,overrides);
+clear pathCleanup;
+if ~isequal(path,originalPath)
+    error('P6N1:ConfigPathNotRestored', ...
+        'Personal Config adapter did not restore the MATLAB path.');
+end
+
+% Keep the existing personal research source pin and its evidence fields.
 cfg.RepositoryURL = ...
     'https://github.com/Sirius170/TwoStageIntersectionSimulation.git';
 cfg.SourceCommit = ...
     '6e42dee5410ea7913260eb15cd0c345415990655';
-cfg.SourceRoot = simulatorRoot;
-cfg.SimulatorFunction = 'runWuProjectV2Simulation';
-cfg.SimulatorRelativePath = fullfile( ...
-    '02_模擬核心','runWuProjectV2Simulation.m');
+end
 
-if cfg.DecisionDimension ~= cfg.PhaseCount - 1 || ...
-        numel(cfg.PhaseLowerBoundSeconds) ~= cfg.PhaseCount || ...
-        numel(cfg.PhaseUpperBoundSeconds) ~= cfg.PhaseCount
-    error('P6N1:InvalidSceneDimensions', ...
-        'Fixed-cycle decoder dimensions and phase bounds are inconsistent.');
-end
-if abs(cfg.CycleSeconds - 78) > cfg.ConstraintTolerance || ...
-        abs(sum(cfg.InitialSignalPlan)-cfg.TotalGreenSeconds) > cfg.ConstraintTolerance || ...
-        any(cfg.InitialSignalPlan < cfg.PhaseLowerBoundSeconds) || ...
-        any(cfg.InitialSignalPlan > cfg.PhaseUpperBoundSeconds)
-    error('P6N1:InvalidSceneSettings', ...
-        'Section_001 preliminary fixed-cycle settings are inconsistent.');
-end
+function tf = same_path(firstPath,secondPath)
+tf = strcmpi(strrep(char(firstPath),'\','/'), ...
+    strrep(char(secondPath),'\','/'));
 end
