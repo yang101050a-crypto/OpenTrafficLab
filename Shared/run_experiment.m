@@ -23,6 +23,18 @@ if ~isfield(metadata,'ResultsRoot') || isempty(metadata.ResultsRoot)
 end
 
 startedAt = datetime('now','TimeZone','local');
+sharedRoot = metadata_text(metadata,'SharedRoot');
+if isempty(sharedRoot)
+    sharedRoot = fileparts(mfilename('fullpath'));
+end
+repositoryRoot = metadata_text(metadata,'RepositoryRoot');
+if isempty(repositoryRoot)
+    repositoryRoot = fileparts(sharedRoot);
+end
+simulatorRoot = char(string(cfg.SourceRoot));
+versionBefore = capture_version_snapshot( ...
+    repositoryRoot,sharedRoot,simulatorRoot, ...
+    metadata_text(metadata,'SimulatorVersion'));
 idClock = startedAt;
 idClock.Format = 'yyyyMMdd_HHmmss_SSS';
 uuidText = char(java.util.UUID.randomUUID());
@@ -54,6 +66,17 @@ if isfinite(initialCost) && initialCost ~= 0 && isfinite(result.BestCost)
 else
     improvementPercent = NaN;
 end
+versionAfter = capture_version_snapshot( ...
+    repositoryRoot,sharedRoot,simulatorRoot, ...
+    metadata_text(metadata,'SimulatorVersion'));
+versionProvenance = compare_version_snapshots(versionBefore,versionAfter);
+if versionProvenance.SourceIntegrityStatus == "FAIL_CHANGED"
+    warning('OpenTraffic:SourceChangedDuringRun', ...
+        'Shared or Simulator MATLAB sources changed during this experiment.');
+elseif versionProvenance.SourceIntegrityStatus == "UNAVAILABLE"
+    warning('OpenTraffic:SourceIntegrityUnavailable', ...
+        'Source SHA-256 verification was unavailable; the run is not blocked.');
+end
 result.ExperimentID = experimentId;
 result.StartedAt = startedAt;
 result.InitialCost = initialCost;
@@ -77,7 +100,15 @@ if strcmp(algorithm,'GWO')
 end
 settings.TrafficSeed = cfg.TrafficSeed;
 settings.SharedVersion = metadata_text(metadata,'SharedVersion');
-settings.SimulatorVersion = metadata_text(metadata,'SimulatorVersion');
+settings.SimulatorVersion = char(versionProvenance.SimulatorVersion);
+settings.SimulatorVersionLabel = char(versionProvenance.SimulatorVersionLabel);
+settings.GitBranch = char(versionProvenance.GitBranch);
+settings.GitCommitSHA = char(versionProvenance.GitCommitSHA);
+settings.GitWorktreeStatus = char(versionProvenance.GitWorktreeStatus);
+settings.SimulatorGitCommitSHA = char(versionProvenance.SimulatorGitCommitSHA);
+settings.SharedSourceSHA256 = char(versionProvenance.SharedSourceSHA256);
+settings.SimulatorSourceSHA256 = char(versionProvenance.SimulatorSourceSHA256);
+settings.SourceIntegrityStatus = char(versionProvenance.SourceIntegrityStatus);
 settings.ExperimentNotes = metadata_text(metadata,'ExperimentNotes');
 settings.SimulatorRoot = metadata_text(metadata,'SimulatorRoot');
 settings.ResultsRoot = char(string(metadata.ResultsRoot));
@@ -86,7 +117,7 @@ settings.FinishedAt = finishedAt;
 settings.InitialCostEvaluation = initialCostEvaluation;
 
 experimentRecord = struct();
-experimentRecord.SchemaVersion = '1.0';
+experimentRecord.SchemaVersion = '1.1';
 experimentRecord.ExperimentID = experimentId;
 experimentRecord.Algorithm = algorithm;
 experimentRecord.Settings = settings;
@@ -104,6 +135,7 @@ experimentRecord.NativeSearchData = struct( ...
     'SolverConvergenceHistory',result.SolverConvergenceHistory, ...
     'SolverConvergenceRecords',result.SolverConvergenceRecords, ...
     'OutputFunctionEvents',iterationEvents);
+experimentRecord.VersionProvenance = versionProvenance;
 experimentRecord.StopStatus = result.Status;
 experimentRecord.StopReason = result.Message;
 experimentRecord.ErrorIdentifier = result.ErrorIdentifier;
@@ -453,4 +485,164 @@ if isfield(metadata,name) && ~isempty(metadata.(name))
 else
     value = '';
 end
+end
+
+function snapshot = capture_version_snapshot( ...
+        repositoryRoot,sharedRoot,simulatorRoot,manualSimulatorVersion)
+snapshot = struct();
+snapshot.CapturedAt = datetime('now','TimeZone','local');
+snapshot.Repository = optional_git_snapshot(repositoryRoot);
+snapshot.SimulatorRepository = optional_git_snapshot(simulatorRoot);
+[snapshot.SharedSources,snapshot.SharedSourceError] = ...
+    optional_source_manifest(sharedRoot);
+[snapshot.SimulatorSources,snapshot.SimulatorSourceError] = ...
+    optional_source_manifest(simulatorRoot);
+manualSimulatorVersion = strtrim(char(string(manualSimulatorVersion)));
+snapshot.SimulatorVersionLabel = string(manualSimulatorVersion);
+if snapshot.SimulatorRepository.Available
+    snapshot.SimulatorVersion = snapshot.SimulatorRepository.CommitSHA;
+elseif ~isempty(manualSimulatorVersion)
+    snapshot.SimulatorVersion = string(manualSimulatorVersion);
+else
+    snapshot.SimulatorVersion = "Not provided";
+end
+end
+
+function snapshot = optional_git_snapshot(repositoryRoot)
+repositoryRoot = char(string(repositoryRoot));
+snapshot = struct('Available',false,'Root',"",'Branch',"Not a Git repository", ...
+    'CommitSHA',"",'WorktreeStatus',"Not a Git repository", ...
+    'StatusText',"",'Error',"");
+if isempty(repositoryRoot) || contains(repositoryRoot,'"')
+    snapshot.Error = "Git path unavailable or contains a quote character.";
+    return;
+end
+[rootCode,rootText] = system(sprintf( ...
+    'git -C "%s" rev-parse --show-toplevel',repositoryRoot));
+[branchCode,branchText] = system(sprintf( ...
+    'git -C "%s" branch --show-current',repositoryRoot));
+[commitCode,commitText] = system(sprintf( ...
+    'git -C "%s" rev-parse HEAD',repositoryRoot));
+[statusCode,statusText] = system(sprintf( ...
+    'git -C "%s" status --porcelain --untracked-files=all',repositoryRoot));
+if any([rootCode,branchCode,commitCode,statusCode] ~= 0)
+    snapshot.Error = "Git state query failed.";
+    return;
+end
+branch = strtrim(branchText);
+if isempty(branch)
+    branch = '(detached HEAD)';
+end
+statusText = strtrim(statusText);
+if isempty(statusText)
+    worktreeStatus = 'clean';
+else
+    worktreeStatus = 'dirty';
+end
+snapshot.Available = true;
+snapshot.Root = string(strtrim(rootText));
+snapshot.Branch = string(branch);
+snapshot.CommitSHA = string(strtrim(commitText));
+snapshot.WorktreeStatus = string(worktreeStatus);
+snapshot.StatusText = string(statusText);
+end
+
+function [snapshot,errorText] = optional_source_manifest(sourceRoot)
+snapshot = struct('Available',false,'Manifest', ...
+    repmat(struct('Path',"",'SHA256',""),0,1),'SHA256',"");
+errorText = "";
+try
+    if ~isfolder(sourceRoot)
+        error('OpenTraffic:SourceRootMissing', ...
+            'Source directory does not exist: %s',sourceRoot);
+    end
+    listing = [dir(fullfile(sourceRoot,'*.m')); ...
+        dir(fullfile(sourceRoot,'**','*.m'))];
+    files = cell(0,1);
+    for k = 1:numel(listing)
+        if ~listing(k).isdir
+            files{end+1,1} = fullfile(listing(k).folder,listing(k).name); %#ok<AGROW>
+        end
+    end
+    files = sort(unique(files));
+    if isempty(files)
+        error('OpenTraffic:NoSourceFiles', ...
+            'No MATLAB source files found under %s.',sourceRoot);
+    end
+    manifest = repmat(struct('Path',"",'SHA256',""),numel(files),1);
+    rootPrefix = [char(string(sourceRoot)) filesep];
+    for k = 1:numel(files)
+        manifest(k).Path = string(strrep(files{k},rootPrefix,''));
+        manifest(k).Path = replace(manifest(k).Path,'\','/');
+        manifest(k).SHA256 = string(sha256_file(files{k}));
+    end
+    snapshot.Manifest = manifest;
+    snapshot.SHA256 = string(sha256_manifest(manifest));
+    snapshot.Available = true;
+catch ME
+    errorText = string(ME.identifier) + ": " + string(ME.message);
+end
+end
+
+function digestText = sha256_manifest(manifest)
+rows = strings(numel(manifest),1);
+for k = 1:numel(manifest)
+    rows(k) = manifest(k).Path + "=" + manifest(k).SHA256;
+end
+digestText = sha256_bytes(unicode2native(char(join(rows,newline)),'UTF-8'));
+end
+
+function digestText = sha256_file(filePath)
+fid = fopen(filePath,'rb');
+if fid < 0
+    error('OpenTraffic:SourceHashReadFailed', ...
+        'Cannot read source file: %s',filePath);
+end
+fileCleanup = onCleanup(@() fclose(fid));
+bytes = fread(fid,Inf,'*uint8');
+digestText = sha256_bytes(bytes);
+clear fileCleanup;
+end
+
+function digestText = sha256_bytes(bytes)
+digest = java.security.MessageDigest.getInstance('SHA-256');
+if ~isempty(bytes)
+    digest.update(typecast(uint8(bytes(:)),'int8'));
+end
+digestBytes = typecast(digest.digest(),'uint8');
+digestText = lower(reshape(dec2hex(digestBytes,2).',1,[]));
+end
+
+function provenance = compare_version_snapshots(before,after)
+sharedMatches = before.SharedSources.Available && ...
+    after.SharedSources.Available && ...
+    before.SharedSources.SHA256 == after.SharedSources.SHA256;
+simulatorMatches = before.SimulatorSources.Available && ...
+    after.SimulatorSources.Available && ...
+    before.SimulatorSources.SHA256 == after.SimulatorSources.SHA256;
+if sharedMatches && simulatorMatches
+    integrityStatus = "PASS";
+elseif ~before.SharedSources.Available || ~after.SharedSources.Available || ...
+        ~before.SimulatorSources.Available || ~after.SimulatorSources.Available
+    integrityStatus = "UNAVAILABLE";
+else
+    integrityStatus = "FAIL_CHANGED";
+end
+provenance = struct();
+provenance.Before = before;
+provenance.After = after;
+provenance.GitBranch = before.Repository.Branch;
+provenance.GitCommitSHA = before.Repository.CommitSHA;
+provenance.GitWorktreeStatus = before.Repository.WorktreeStatus;
+provenance.GitStatusPorcelain = before.Repository.StatusText;
+provenance.SimulatorVersion = before.SimulatorVersion;
+provenance.SimulatorVersionLabel = before.SimulatorVersionLabel;
+provenance.SimulatorGitBranch = before.SimulatorRepository.Branch;
+provenance.SimulatorGitCommitSHA = before.SimulatorRepository.CommitSHA;
+provenance.SimulatorGitWorktreeStatus = before.SimulatorRepository.WorktreeStatus;
+provenance.SharedSourceSHA256 = before.SharedSources.SHA256;
+provenance.SimulatorSourceSHA256 = before.SimulatorSources.SHA256;
+provenance.SharedSourceIntegrityVerified = sharedMatches;
+provenance.SimulatorSourceIntegrityVerified = simulatorMatches;
+provenance.SourceIntegrityStatus = integrityStatus;
 end

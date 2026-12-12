@@ -312,8 +312,16 @@ record = struct( ...
 end
 
 function tf = same_path(firstPath,secondPath)
-tf = strcmpi(strrep(char(firstPath),'\','/'), ...
-    strrep(char(secondPath),'\','/'));
+firstPath = char(firstPath);
+secondPath = char(secondPath);
+try
+    firstFile = java.io.File(firstPath);
+    secondFile = java.io.File(secondPath);
+    tf = java.nio.file.Files.isSameFile(firstFile.toPath(),secondFile.toPath());
+catch
+    tf = strcmpi(strrep(firstPath,char(92),'/'), ...
+        strrep(secondPath,char(92),'/'));
+end
 end
 
 function restore_environment(originalPath,originalRng)

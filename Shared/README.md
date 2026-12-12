@@ -2,6 +2,14 @@
 
 本資料夾是 OpenTrafficLab 共用最佳化程式來源，也是單次團隊交付區塊。目前提供 Section 001 固定週期情境的 CPO-DE、PSO、GA、SA、GWO 共用入口；不代表演算法穩定性、公平性、交通安全或合法性已完成全面驗收，也不是道路部署系統。
 
+## v3 主機目錄
+
+- `Shared/`：Git 管理的共用最佳化程式；`RUN_OPTIMIZATION.m` 是使用者唯一操作入口。
+- `Simulator/`：主機本機連接的 Simulator 專案，不加入 Git。可使用資料夾或目錄連結；也可在入口設定 `customSimulatorRoot`。
+- `Results/`：主機本機實驗輸出，不加入 Git。可在入口設定 `customResultsRoot`。
+
+非 Git 環境仍可執行 Shared。Git 或 Simulator 的版本資訊無法取得時會記錄為不可用，不會以乾淨工作樹或指定 Commit 作為執行門檻。
+
 ## 目錄內容
 
 - RUN_OPTIMIZATION.m：繁體中文 Editor 操作入口，每次執行一種演算法並保存實驗結果。
@@ -70,7 +78,9 @@ result = run_optimizer( ...
 
 ## Editor 入口與一般實驗紀錄
 
-在 MATLAB Editor 開啟 `RUN_OPTIMIZATION.m`，於檔案頂端繁體中文設定區選擇一種演算法、調整該演算法的參數與 `maxSimulatorCalls`，再按 Run。每次只執行所選的一種演算法。入口會檢查 Shared 與 Simulator 必要函數；`customSimulatorRoot` 可指定 Simulator 專案根目錄，留白時會嘗試定位相鄰的 Wu V4 Simulator。`customResultsRoot` 可自訂結果位置，留白時使用 Shared 同層的 `../Results/`（Branch 2 預設為 `Optimization/Section001V2/Results/`）。請填寫 `sharedVersion`、`simulatorVersion` 與 `experimentNotes` 以辨識實驗環境。 Branch 2 以 Shared 父層的 Optimization/Section001V2/.gitignore 忽略預設 Results。獨立安裝至其他 Git 工作樹時，請把 customResultsRoot 指向工作樹外，或在目標 Git 根層加入相應 Results 忽略規則。
+在 MATLAB Editor 開啟 `RUN_OPTIMIZATION.m`，於檔案頂端繁體中文設定區選擇一種演算法、調整該演算法參數與 `maxSimulatorCalls`，再按 Run；每次只執行所選演算法。入口以 Shared 所在根目錄定位 `Simulator/` 與 `Results/`。`customSimulatorRoot` 可指定其他 Simulator 專案根目錄，`customResultsRoot` 可指定其他結果位置。`sharedVersion`、`simulatorVersion` 與 `experimentNotes` 可作為人工補充標記；Git Branch、Commit SHA、工作樹狀態及 Simulator Git Commit 會自動擷取。當 Simulator 沒有 Git 資訊時，才以手動 `simulatorVersion` 標籤作為版本欄位備援。若主機不是 Git 工作樹，仍會繼續執行。
+
+每次執行前後會對 Shared 與 Simulator 的 MATLAB `.m` 原始碼建立 SHA-256 Manifest。逐檔雜湊、前後摘要及完整性狀態保存在該筆 MAT 實驗資料；Excel 的設定與結果工作表記錄摘要及驗證狀態。來源在執行期間改變或無法雜湊時會留下狀態並警告，不會因此阻止非 Git 使用者執行。
 
 每次執行會產生唯一實驗編號，並追加至六份 Excel 與五份 MAT：比較總表一份、每種演算法一份含「參數設定」「實驗結果」「收斂歷程」三個工作表的紀錄簿，以及 `原始實驗資料/` 下每種演算法一份 v7.3 MAT。MAT 以實驗編號對應變數保存完整設定、Runner result、EvaluationRecords、ConvergenceHistory、TrafficStatistics 及演算法原生資料。重複實驗編號或不相容的既有 Excel 表頭會被拒絕，不會覆蓋歷史紀錄。輸出的 Excel 數值欄位為數值；有 Microsoft Excel COM 時會套用凍結首列與篩選，否則保留資料並提示未套用導覽格式。
 
@@ -78,4 +88,6 @@ result = run_optimizer( ...
 
 ## 研究與保護界線
 
-2026-12-09 MATLAB R2026a 最終回歸在本次集中整理前通過，當時真實 Simulator 呼叫 25 次（核准上限 28 次）。改名整理後另以 RUN_OPTIMIZATION.m 執行一筆 GWO 安裝測試：預算 3 次，完成 3 次真實 Simulator 評估、3 筆有效 Cost，超額嘗試遭守門拒絕；達預算停止，未完成一輪迭代。新實驗已追加至比較 Excel、GWO Excel 與 MAT，收斂圖正常建立。整理檢查也包含 MATLAB Code Analyzer、path 與靜態相依性。不等於新的演算法排名、跨路口驗證、交通安全／合法性認證或實際道路部署驗收。使用前需自行核對連接的 Simulator 版本及使用權限。授權與來源聲明見 docs/LICENSE.txt、docs/THIRD_PARTY_NOTICES.md 及 docs/CPO-DE-2.0.0-license.xml。
+Stage 2 的 S-2 修正提交 `974a0f666434992ee07cdcf9de7d22a743bcfca0` 已由 `archive-stage2` 標籤封存。Shared 的 CPO-DE 與 GWO 保留各自既有搜尋更新式，並納入至少三個族群成員及有限實數 Objective 輸出檢查；Shared GWO 每輪排序後取不同索引的前三名，沒有改成舊 GWO 的累積事件 leader 更新法。Stage 2 測試不因此視為 Shared 或 v3 的測試結果。
+
+既有 2026-12-09 MATLAB R2026a 回歸（25 次真實 Simulator 呼叫）及先前 3 次 GWO 安裝測試屬於目錄搬移前的 v2 證據，不直接證明本 v3 版本已通過。v3 變更後仍需按修改範圍完成 MATLAB 靜態／零模擬檢查；未經額外授權不執行真實 Simulator。這些結果也不構成新的演算法排名、跨路口驗證、交通安全／合法性認證或實際道路部署驗收。使用前需核對 Simulator 使用權限。授權與來源聲明見 `docs/LICENSE.txt`、`docs/THIRD_PARTY_NOTICES.md` 及 `docs/CPO-DE-2.0.0-license.xml`。

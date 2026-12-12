@@ -13,3 +13,7 @@ Desktop.ini
 /Optimization/Toolbox_Installers/
 
 /Xinsheng_Bade/
+
+# Host-local Simulator checkout and generated experiment outputs
+/Simulator/
+/Results/

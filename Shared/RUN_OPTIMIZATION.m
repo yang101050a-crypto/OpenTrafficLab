@@ -8,11 +8,11 @@ maxSimulatorCalls = 3;        % 真實模擬呼叫上限（安裝測試）
 optimizerSeed = 12;
 proposalSeed = 101;
 gwoSeed = 303;
-customSimulatorRoot = '';     % 留空：自動尋找相鄰的 Simulator
-sharedVersion = 'Branch 2 Shared local'; % 可填入 Shared 版本或標籤
-simulatorVersion = '';        % 手動填入 Simulator 版本
+customSimulatorRoot = '';     % 留空：使用專案根目錄的 Simulator/
+sharedVersion = 'v3 Shared local'; % 可填入 Shared 版本或標籤
+simulatorVersion = '';        % Simulator 無 Git 時作為手動版本標籤
 experimentNotes = '';         % 本次實驗備註
-customResultsRoot = '';       % 留空：儲存至 ../Results
+customResultsRoot = '';       % 留空：儲存至專案根目錄 Results/
 
 % 各演算法專屬參數（僅使用目前選擇的演算法設定）
 cpodeOptions = struct('PopulationSize',4,'MaxFEs',12, ...
@@ -30,39 +30,17 @@ sharedRoot = fileparts(mfilename('fullpath'));
 if isempty(sharedRoot)
     error('OpenTraffic:ScriptPath','請先儲存本檔，再按 Run 執行完整腳本。');
 end
-repoRoot = fileparts(fileparts(fileparts(sharedRoot)));
+repoRoot = fileparts(sharedRoot);
 if ~isfile(fullfile(sharedRoot,'run_optimizer.m'))
     error('OpenTraffic:SharedPath','請將 RUN_OPTIMIZATION.m 放在 Shared 核心程式所在的資料夾。');
 end
 if isempty(strtrim(char(string(customSimulatorRoot))))
-    candidateRoots = {fullfile(repoRoot,'Simulator'), ...
-        fullfile(repoRoot,'TwoStageIntersectionSimulation')};
-    parentEntries = dir(fullfile(fileparts(repoRoot), ...
-        'TwoStageIntersectionSimulation*'));
-    for candidateIndex = 1:numel(parentEntries)
-        if parentEntries(candidateIndex).isdir
-            candidateRoots{end+1} = fullfile(parentEntries(candidateIndex).folder, ...
-                parentEntries(candidateIndex).name); %#ok<SAGROW>
-        end
-    end
-    validRoots = {};
-    for candidateIndex = 1:numel(candidateRoots)
-        candidateRoot = candidateRoots{candidateIndex};
-        if is_valid_simulator_root(candidateRoot) && ...
-                ~any(strcmp(validRoots,candidateRoot))
-            validRoots{end+1} = candidateRoot; %#ok<SAGROW>
-        end
-    end
-    if isempty(validRoots)
+    simulatorRoot = fullfile(repoRoot,'Simulator');
+    if ~is_valid_simulator_root(simulatorRoot)
         error('OpenTraffic:SimulatorPath', ...
-            ['找不到 Simulator。請在 customSimulatorRoot 指定包含 ' ...
-             '04_評分與計算 及 02_模擬核心 的專案根目錄。']);
-    elseif numel(validRoots) > 1
-        error('OpenTraffic:AmbiguousSimulatorPath', ...
-            '找到多個可用 Simulator。請在 customSimulatorRoot 指定要使用的版本：%s', ...
-            strjoin(validRoots,newline));
+            ['找不到專案根目錄的 Simulator。請將 Simulator 專案放入 ' ...
+             'Simulator/，或在 customSimulatorRoot 指定其根目錄。']);
     end
-    simulatorRoot = validRoots{1};
 else
     simulatorRoot = char(string(customSimulatorRoot));
     if ~is_valid_simulator_root(simulatorRoot)
@@ -71,7 +49,7 @@ else
     end
 end
 if isempty(strtrim(char(string(customResultsRoot))))
-    resultsRoot = fullfile(fileparts(sharedRoot),'Results');
+    resultsRoot = fullfile(repoRoot,'Results');
 else
     resultsRoot = char(string(customResultsRoot));
 end
@@ -99,7 +77,8 @@ end
 runOverrides = struct('MaxSimulatorCalls',maxSimulatorCalls);
 metadata = struct('SharedVersion',sharedVersion, ...
     'SimulatorVersion',simulatorVersion,'ExperimentNotes',experimentNotes, ...
-    'SimulatorRoot',simulatorRoot,'ResultsRoot',resultsRoot);
+    'SimulatorRoot',simulatorRoot,'ResultsRoot',resultsRoot, ...
+    'RepositoryRoot',repoRoot,'SharedRoot',sharedRoot);
 fprintf('\n=== OpenTraffic: %s | Simulator budget: %d ===\n', ...
     algorithm,maxSimulatorCalls);
 [optimizationResult,experimentRecord,storedFiles,convergenceFigure] = ...
